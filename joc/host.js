@@ -289,7 +289,8 @@ function settle(){
  ended=full
  publish()
  if(full){
-  returnGame.disabled=false;returnGame.textContent='Rundă nouă'
+  returnGame.disabled=true;returnGame.textContent='Rundă nouă'
+  cue('Congrats',()=>{returnGame.disabled=false})
   roundEnd=setTimeout(nextRound,9000)
  }else{
   returnGame.textContent='Continuăm pentru Bingo'
