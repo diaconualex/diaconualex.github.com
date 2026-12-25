@@ -51,7 +51,7 @@ a{color:#d2def4}
 article .called{border:2px solid #ffcb54}
 [hidden]{display:none}
 </style>
-<form id="join">
+<p id="info" role="status" style="color:#ffcb54"></p><form id="join">
 <h1>Intră în joc</h1>
 <label>Nume de utilizator<input id="nickname" maxlength="24" autocomplete="nickname" required placeholder="Numele tău"></label>
 <label>Codul camerei<input id="roomCode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 cifre"></label>
@@ -59,7 +59,7 @@ article .called{border:2px solid #ffcb54}
 <p>Sold virtual pentru această cameră. La reconectare, lasă câmpul gol pentru a recupera soldul existent.</p><button class="primary">Intră în cameră</button>
 <p>Numele ales va fi vizibil în joc. Folosește un pseudonim.</p>
 <a href="/">Bilete fără sincronizare</a></form>
-<p id="info" role="status"></p>
+
 <div id="session" hidden><h2 id="who"></h2><section style="margin-top:14px"><small>SOLD DISPONIBIL</small><h2 id="balance" style="font-size:30px;color:#ffcb54"></h2><p id="summary"></p></section><div id="shop"><label>Număr de bilete<select id="quantity"><option value="1">1 bilet</option><option value="2">2 bilete</option><option value="3">3 bilete</option></select></label>
 <button class="primary" id="buy"></button><p id="left"></p></div><section id="winner" hidden style="border-color:#ffcb54;text-align:center;overflow-wrap:anywhere"><h2 style="color:#ffcb54"></h2><p></p><button class="primary" id="resumePlay">Continuați jocul</button></section><div id="live" role="status"></div>
 <button class="primary" id="ready">SUNT GATA</button>
@@ -71,7 +71,8 @@ let game,peer,conn,last,timeout,attempt=0
 const form=one('#join'),info=one('#info'),session=one('#session'),ready=one('#ready')
 const codeBox=one('#roomCode'),nick=one('#nickname')
 codeBox.value=new URLSearchParams(location.search).get('camera')||''
-let token=crypto.randomUUID()
+function uniqueId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}
+let token=uniqueId()
 try{
  token=localStorage.vlahutaId||token;localStorage.vlahutaId=token
  nick.value=localStorage.vlahutaName||''
@@ -120,7 +121,7 @@ function show(d){
  one('#winner').hidden=!celebrate
  one('#resumePlay').hidden=!d.canResume
  if(celebrate){
-  one('#winner h2').textContent=d.results.at(-1)
+  one('#winner h2').textContent=d.results[d.results.length-1]
   one('#winner p').textContent=d.ended?'Partida s-a încheiat. Urmează o rundă nouă.':d.canResume?'Ai câștigat!':'Așteptăm reluarea jocului.'
   if(fresh){window.scrollTo(0,0);confetti()}
  }
@@ -146,23 +147,64 @@ function stop(message){
  form.hidden=false;session.hidden=true;form.querySelector('button').disabled=false
  info.textContent=message
 }
+function connectPlayer(join,retry=0){
+ const current=++attempt
+ const active=()=>current===attempt
+ form.querySelector('button').disabled=true
+ session.hidden=true
+ info.textContent=retry?'Reconectare automată · '+retry+'/2…':'Conectare la cameră…'
+ let phase='server',joined=false
+ function fail(e){
+  if(!active())return
+  const reason=e?.type||phase
+  const details={
+   'peer-unavailable':'Camera nu a fost găsită. Verifică dacă gazda afișează codul introdus.',
+   'browser-incompatible':'Browser incompatibil. Deschide pagina direct în Chrome.',
+   server:'Serverul de conectare nu răspunde.',
+   network:'Conexiunea cu serverul a fost întreruptă.',
+   'socket-error':'Nu s-a putut deschide conexiunea cu serverul.',
+   'socket-closed':'Serverul a închis conexiunea.',
+   webrtc:'Telefonul nu a putut stabili legătura directă cu laptopul.',
+   host:'Laptopul nu a confirmat înscrierea.',
+   closed:'Legătura cu laptopul s-a închis.'
+  }
+  const msg=(details[reason]||details[phase])+' ['+reason+']'
+  if(retry>=2||reason==='browser-incompatible'){stop(msg);return}
+  const next=++attempt
+  clearTimeout(timeout);peer?.destroy()
+  session.hidden=true;info.textContent=msg+' Reîncerc automat…'
+  timeout=setTimeout(()=>{if(next===attempt)connectPlayer(join,retry+1)},1200*(retry+1))
+ }
+ timeout=setTimeout(fail,15000)
+ try{
+  const client=peer=new Peer('phone-'+uniqueId())
+  client.on('error',e=>{
+   if(!active())return
+   if(joined&&conn?.open&&['network','socket-error','socket-closed','server-error'].includes(e.type))return
+   fail(e)
+  })
+  client.once('open',()=>{
+   if(!active())return
+   phase='webrtc'
+   const channel=conn=client.connect('vlahuta90-'+join.room,{reliable:true,serialization:retry===1?'json':'binary'})
+   if(!channel){fail();return}
+   channel.on('open',()=>{if(active()){phase='host';channel.send(join)}})
+   channel.on('data',d=>{
+    if(!active())return
+    joined=true;retry=0;phase='closed';show(d)
+   })
+   channel.on('close',()=>fail())
+   channel.on('error',fail)
+  })
+ }catch(e){fail({type:'browser-incompatible'})}
+}
 form.onsubmit=e=>{
  e.preventDefault()
  if(!nick.value.trim())return
+ if(!window.RTCPeerConnection){stop('WebRTC indisponibil. Deschide pagina în Chrome, nu în aplicația de scanare QR.');return}
+ if(!window.Peer){stop('Biblioteca de conectare nu s-a încărcat. Reîncarcă pagina.');return}
  try{localStorage.vlahutaName=nick.value.trim()}catch{}
- const current=++attempt
- form.querySelector('button').disabled=true
- info.textContent='Conectare…'
- const lost=()=>{if(current===attempt)stop('Conexiune întreruptă. Verifică numărul camerei și apasă „Intră în cameră” pentru reconectare.')}
- timeout=setTimeout(lost,18000)
- peer=new Peer()
- peer.on('error',lost)
- peer.once('open',()=>{
-  conn=peer.connect('vlahuta90-'+codeBox.value,{reliable:true})
-  conn.on('open',()=>conn.send({join:true,token,name:nick.value.trim(),budget:Math.round(Number(one('#budget').value.replace(',','.'))*100)}))
-  conn.on('data',d=>{if(current===attempt)show(d)})
-  conn.on('close',lost);conn.on('error',lost)
- })
+ connectPlayer({join:true,token,room:codeBox.value,name:nick.value.trim(),budget:Math.round(Number(one('#budget').value.replace(',','.'))*100)})
 }
 const qty=one('#quantity'),buy=one('#buy')
 const money=n=>(n/100).toLocaleString('ro-RO',{minimumFractionDigits:2})+' lei'
@@ -177,7 +219,7 @@ buy.onclick=()=>{buy.disabled=true;conn.send({buy:+qty.value,round:last.round,pr
 one('#resumePlay').onclick=()=>conn.send({resume:true,round:last.round})
 ready.onclick=()=>conn.send({ready:!last.ready,round:last.round})
 one('#leave').onclick=()=>{
- if(!last.started){conn.send({leave:true});setTimeout(()=>stop('Ai părăsit camera.'),200)}
+ if(!last.started){attempt++;conn.send({leave:true});setTimeout(()=>stop('Ai părăsit camera.'),200)}
  else if(confirm('Părăsești jocul? Biletele rămân înscrise până la finalul partidei.'))stop('Ai părăsit camera.')
 }
 </script></html>
