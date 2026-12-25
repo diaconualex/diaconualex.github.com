@@ -207,7 +207,7 @@ header{flex-wrap:wrap}
 @media(max-width:740px){#syncSwitch{order:5;width:100%}}
 </style>
 <header><strong>BINGO<em>VLAHUTA</em></strong><button id="syncSwitch" aria-pressed="false">JOC SINCRONIZAT · OFF</button><button onclick="tickets.showModal()">▤　Generează bilete</button><button id="fullscreenBtn" type="button" aria-label="Ecran complet" title="Ecran complet" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="corners" d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/></svg><span>Ecran complet</span></button></header>
-<section id="lobby" hidden><a id="invite" target="_blank" rel="noopener"></a><div><small>COD CAMERĂ</small><div id="code">…</div><p>Scanează sau intră pe /bilete</p><button id="copyLink">Copiază linkul</button></div><div id="players"><b id="totals"></b><p id="network"></p><div id="roster"></div><p id="statusSync"></p></div></section><main><section><small>NUMĂRUL CURENT</small><div id="stage"><div id="shadow"></div><div id="ball"><div id="face">–</div></div></div>
+<section id="lobby" hidden><a id="invite" target="_blank" rel="noopener"></a><div><small>COD CAMERĂ</small><div id="code">…</div><p>Scanează sau intră pe /bilete</p><button id="copyLink">Copiază linkul</button></div><div style="max-width:210px"><label for="cost">PREȚ BILET · LEI</label><input id="cost" inputmode="decimal" placeholder="0,00" maxlength="10" style="border:1px solid #495a85;border-radius:10px;padding:8px;color:#ffcb54;background:#090e20;font:bold 24px Arial;margin:6px 0"><button id="lockCost">Confirmă prețul</button><p id="sales"></p></div><div id="players"><b id="totals"></b><p id="network"></p><div id="roster"></div><p id="statusSync"></p></div></section><main><section><small>NUMĂRUL CURENT</small><div id="stage"><div id="shadow"></div><div id="ball"><div id="face">–</div></div></div>
 <small>ULTIMELE 3 NUMERE</small><div id="recent"></div>
 <div class="row" id="clockRow"><span>Următoarea extragere</span><span id="remain">5 s</span></div><div id="track"><div id="fill"></div></div>
 <button class="gold" id="start" onclick="toggle()">▶　Începe jocul</button>
@@ -436,4 +436,4 @@ return data+xref+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref
 function pdf(){
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makePDF(qty.value/6, palette.querySelector("input:checked").value)],{type:'application/pdf'}));a.download='Bingo-'+qty.value+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-</script><script src="../peer.js"></script><script src="qr.js"></script><script src="host.js?v=marks1"></script></html>
+</script><script src="../peer.js"></script><script src="qr.js"></script><script src="host.js?v=wallet1"></script></html>
