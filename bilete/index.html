@@ -49,21 +49,28 @@ input,select{display:block;width:100%;border:1px solid #394765;background:#0b122
 #who{color:#ffcb54;overflow-wrap:anywhere}
 a{color:#d2def4}
 article .called{border:2px solid #ffcb54}
-[hidden]{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+.top>div:last-child{text-align:right;flex-shrink:0}
+#balance{display:block;font:800 25px system-ui}
+#target{color:#ffcb54;text-transform:uppercase;font-size:26px}
+#who{color:white;font-size:18px}
+.playing header,#info:empty,#live:empty,[hidden]{display:none}
+.playing main{padding-top:2px}
+#ready,#buy{margin-bottom:14px}
+#leave{margin-top:12px}
 </style>
 <p id="info" role="status" style="color:#ffcb54"></p><form id="join">
 <h1>Intră în joc</h1>
 <label>Nume de utilizator<input id="nickname" maxlength="24" autocomplete="nickname" required placeholder="Numele tău"></label>
 <label>Codul camerei<input id="roomCode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 cifre"></label>
-<label>Buget inițial · lei<input id="budget" inputmode="decimal" maxlength="10" placeholder="Ex. 100,00" pattern="[0-9]{1,7}([.,][0-9]{1,2})?"></label>
-<p>Sold virtual pentru această cameră. La reconectare, lasă câmpul gol pentru a recupera soldul existent.</p><button class="primary">Intră în cameră</button>
+<label style="display:flex;align-items:center;gap:12px"><input type="checkbox" id="assist" style="width:22px;height:22px;margin:0;accent-color:#ffcb54">Completare asistată</label><button class="primary">Intră în cameră</button>
 <p>Numele ales va fi vizibil în joc. Folosește un pseudonim.</p>
 <a href="/">Bilete fără sincronizare</a></form>
 
-<div id="session" hidden><h2 id="who"></h2><section style="margin-top:14px"><small>SOLD DISPONIBIL</small><h2 id="balance" style="font-size:30px;color:#ffcb54"></h2><p id="summary"></p></section><div id="shop"><label>Număr de bilete<select id="quantity"><option value="1">1 bilet</option><option value="2">2 bilete</option><option value="3">3 bilete</option></select></label>
-<button class="primary" id="buy"></button><p id="left"></p></div><section id="winner" hidden style="border-color:#ffcb54;text-align:center;overflow-wrap:anywhere"><h2 style="color:#ffcb54"></h2><p></p><button class="primary" id="resumePlay">Continuați jocul</button></section><div id="live" role="status"></div>
+<div id="session" hidden><div class="top"><div><h2 id="who"></h2><b id="balance"></b></div><div><small>SE JOACĂ</small><h2 id="target"></h2></div></div><div id="shop"><label>Număr de bilete<select id="quantity"><option value="1">1 bilet</option><option value="2">2 bilete</option><option value="3">3 bilete</option></select></label>
+<button class="primary" id="buy"></button></div><div id="live" role="status"></div>
 <button class="primary" id="ready">SUNT GATA</button>
-<p>Apasă pe numerele extrase pentru a le tăia. Pentru Linie trebuie să bifezi toate cele 5 numere de pe un rând. Pentru Bingo, toate cele 15 de pe bilet.</p><div id="cards"></div>
+<div id="cards"></div>
 <button id="leave">Ieși din cameră</button></div></main>
 <script src="../celebration.js"></script><script src="../peer.js"></script><script>
 const one=q=>document.querySelector(q)
@@ -77,13 +84,6 @@ try{
  token=localStorage.vlahutaId||token;localStorage.vlahutaId=token
  nick.value=localStorage.vlahutaName||''
 }catch{}
-function update(i){
- const section=one('#ticket'+i),rows=game.tickets[i]
- const n=rows.flat().filter(x=>game.marks.includes(x)).length
- const lines=rows.filter(row=>row.every(x=>!x||game.marks.includes(x))).length
- section.querySelector('output').textContent=['','Linie!','Două linii!','Bingo!'][lines]
- section.querySelector('span').textContent=n+' / 15'
-}
 function render(){
 
  const cards=one('#cards')
@@ -91,23 +91,24 @@ function render(){
  game.tickets.slice(0,game.count).forEach((ticket,i)=>{
   const panel=document.createElement('section')
   panel.id='ticket'+i
-  panel.innerHTML='<div><small>BILET '+(i+1)+'</small><output></output><span></span></div><article></article>'
+  panel.innerHTML='<div><small>BILET '+(i+1)+'</small></div><article></article>'
   cards.append(panel)
   for(const n of ticket.flat()){
    const cell=document.createElement(n?'button':'i')
    panel.querySelector('article').append(cell)
    if(!n)continue
-   cell.textContent=n;cell.classList.toggle("called",last.drawn.includes(n))
+   cell.textContent=n;cell.classList.toggle("called",one("#assist").checked&&last.drawn.includes(n)&&!game.marks.includes(n))
    cell.setAttribute('aria-pressed',game.marks.includes(n))
    cell.onclick=()=>{
     if(!conn?.open||last.ended||!last.drawn.includes(n))return; if(game.marks.includes(n))game.marks=game.marks.filter(x=>x!==n)
     else game.marks.push(n)
     cell.setAttribute('aria-pressed',game.marks.includes(n))
+    cell.classList.toggle("called",one("#assist").checked&&!game.marks.includes(n))
     conn.send({round:last.round,number:n,checked:game.marks.includes(n)})
-    update(i)
+
    }
   }
-  update(i)
+
  })
 }
 function show(d){
@@ -116,30 +117,20 @@ function show(d){
  if(!game||game.count!==d.tickets.length||last.round!==d.round||last.connection!==conn){
   game={tickets:d.tickets,count:d.tickets.length,marks:d.marks||[]}
  }
- const celebrate=d.stageWin==='line'||d.stageWin==='bingo'
- const fresh=celebrate&&(last?.stageWin!==d.stageWin||last?.round!==d.round)
- one('#winner').hidden=!celebrate
- one('#resumePlay').hidden=!d.canResume
- if(celebrate){
-  one('#winner h2').textContent=d.results[d.results.length-1]
-  one('#winner p').textContent=d.ended?'Partida s-a încheiat. Urmează o rundă nouă.':d.canResume?'Ai câștigat!':'Așteptăm reluarea jocului.'
-  if(fresh){window.scrollTo(0,0);confetti()}
- }
+ if(d.celebrate&&!last?.celebrate)confetti()
  last={...d,connection:conn}
  info.textContent='';session.hidden=false;form.hidden=true
- one('#who').textContent=d.name+' · '+codeBox.value
- one('#balance').textContent=money(d.balance)
- one('#summary').textContent=d.price?'Bilet: '+money(d.price)+' · Plătit: '+money(d.paid)+' · Câștig: '+money(d.won)+(d.spectator?' · Sold insuficient. Participi ca spectator.':''):'Gazda stabilește prețul biletului.'
- one('#shop').hidden=!d.price||d.started||!!d.paid||d.spectator
- if(!one('#shop').hidden){
-  for(const opt of qty.options)opt.disabled=+opt.value*d.price>d.balance
-  if(qty.selectedOptions[0].disabled)qty.value='1'
-  preview()
- }
- if(d.price)one('#summary').textContent+=' · Linie: '+money(d.pot[0])+' · Bingo: '+money(d.pot[1])
+ one('#who').textContent=d.name
+ one('#balance').textContent=(d.balance>0?'+':'')+money(d.balance)
+ one('#balance').style.color=d.balance<0?'#ff737d':d.balance>0?'#59e5a0':'white'
+ one('#target').textContent=d.target||'Linie'
+ one('#shop').hidden=!d.price||d.started||!!d.paid
+ if(!one('#shop').hidden)preview()
+ one('#leave').hidden=d.started
+ document.body.classList.toggle('playing',d.started)
  ready.hidden=d.started||!d.paid
  ready.textContent=d.ready?'✓ GATA · Anulează':'SUNT GATA'
- one('#live').textContent=(d.started?'Număr curent: '+(d.drawn[0]||'—'):'Gata: '+d.readyCount+' / '+d.total)+'\n'+[...new Set([...d.results,d.status])].join('\n')
+ one('#live').textContent=d.price?'':'Așteptăm prețul biletului.'
  render()
 }
 function stop(message){
@@ -204,19 +195,19 @@ form.onsubmit=e=>{
  if(!window.RTCPeerConnection){stop('WebRTC indisponibil. Deschide pagina în Chrome, nu în aplicația de scanare QR.');return}
  if(!window.Peer){stop('Biblioteca de conectare nu s-a încărcat. Reîncarcă pagina.');return}
  try{localStorage.vlahutaName=nick.value.trim()}catch{}
- connectPlayer({join:true,token,room:codeBox.value,name:nick.value.trim(),budget:Math.round(Number(one('#budget').value.replace(',','.'))*100)})
+ connectPlayer({join:true,token,room:codeBox.value,name:nick.value.trim()})
 }
 const qty=one('#quantity'),buy=one('#buy')
-const money=n=>(n/100).toLocaleString('ro-RO',{minimumFractionDigits:2})+' lei'
+const money=n=>(n/100).toLocaleString('ro-RO')+' lei'
 function preview(){
  const cost=+qty.value*last.price
  buy.textContent='Cumpără · '+money(cost)
- buy.disabled=cost>last.balance
- one('#left').textContent='Sold după cumpărare: '+money(last.balance-cost)
+ buy.disabled=false
+
 }
 qty.onchange=preview
 buy.onclick=()=>{buy.disabled=true;conn.send({buy:+qty.value,round:last.round,price:last.price})}
-one('#resumePlay').onclick=()=>conn.send({resume:true,round:last.round})
+
 ready.onclick=()=>conn.send({ready:!last.ready,round:last.round})
 one('#leave').onclick=()=>{
  if(!last.started){attempt++;conn.send({leave:true});setTimeout(()=>stop('Ai părăsit camera.'),200)}
