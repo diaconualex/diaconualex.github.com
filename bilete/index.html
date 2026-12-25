@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e20">
+<title>Bilete virtuale · BINGOVLAHUTA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1d2b53,transparent 58%),#090e20;color:#f6f7ff;min-height:100vh;font:15px system-ui}
+main{max-width:680px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
+header,nav,section div,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+strong{font:italic 900 clamp(21px,5.7vw,29px) Arial;letter-spacing:-1.3px}
+em,output{color:#ffcb54}
+.ball{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#fffacc,#ffbc20 50%,#b55a03 74%,#ffcc42 82%);box-shadow:0 6px 12px #02061c88,inset 1px 2px 3px #fff8ac}
+.ball b{background:#fffaf0;color:#101a31;border-radius:50%;padding:5px;font:bold 16px Arial;box-shadow:0 0 0 2px #c18420}
+h1{font-size:20px;margin:0}
+nav{margin:18px 0 10px}
+nav div{display:flex;background:#0b1227;border:1px solid #354263;padding:3px;border-radius:14px}
+button{color:inherit;background:#202b48;border:1px solid #394765;font:600 14px system-ui;border-radius:11px;cursor:pointer;touch-action:manipulation;min-height:44px;padding:8px 12px}
+button:focus-visible{outline:3px solid white;outline-offset:1px}
+nav button{width:43px;min-height:39px;background:transparent;border:none;font-size:17px}
+button[aria-pressed=true],.primary{background:linear-gradient(#ffe286,#ffb31e);color:#101a31;border-color:#ffc344}
+p{font-size:13px;color:#becce7;line-height:1.55;margin:10px 0 16px}
+section,dialog{background:#131d36;border:1px solid #324162;border-radius:18px;padding:12px;margin-bottom:12px;box-shadow:0 6px 18px #02061c30}
+section div{margin:0 2px 10px;font-size:14px;font-weight:650}
+small{font-size:11px;letter-spacing:1.4px;color:#c3d0ea}
+output{margin-left:auto}
+section span{color:#bbc9e5;font-size:13px;font-variant-numeric:tabular-nums}
+article{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+article>*{border-radius:7px;min-height:clamp(36px,10.5vw,56px);padding:0}
+article i{background:#0d162d;box-shadow:inset 0 0 0 1px #202d49}
+article button{position:relative;font:bold clamp(16px,4.9vw,27px) Arial;background:#293859;user-select:none;-webkit-tap-highlight-color:transparent}
+article button[aria-pressed=true]:after{content:'';position:absolute;top:48%;left:3%;width:94%;height:2px;background:#111b32;transform:rotate(-40deg)}
+footer{margin-top:16px}
+footer button{flex:1}
+dialog{color:inherit;margin:auto;width:min(92%,380px);padding:22px}
+dialog::backdrop{background:#030817cc}
+h2{font-size:20px;margin:0}
+@media(max-width:370px){main{padding-inline:7px}section{padding:9px}article{gap:3px}nav button{width:37px}h1{font-size:18px}footer button{padding-inline:5px}}
+</style>
+<main>
+<header><strong>BINGO<em>VLAHUTA</em></strong><div class="ball" aria-hidden="true"><b>90</b></div></header>
+<style>
+form{margin-top:24px;padding:20px;background:#131d36;border:1px solid #354263;border-radius:20px}
+label{display:block;color:#bbc9e5;font-size:14px;margin:18px 0}
+input,select{display:block;width:100%;border:1px solid #394765;background:#0b1227;border-radius:12px;padding:13px;font:18px system-ui;color:white;margin-top:6px}
+.primary{width:100%;font-size:17px}
+#live{margin:14px 0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
+#who{color:#ffcb54;overflow-wrap:anywhere}
+a{color:#d2def4}
+article .called{border:2px solid #ffcb54}
+[hidden]{display:none}
+</style>
+<form id="join">
+<h1>Intră în joc</h1>
+<label>Nume de utilizator<input id="nickname" maxlength="24" autocomplete="nickname" required placeholder="Numele tău"></label>
+<label>Codul camerei<input id="roomCode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 cifre"></label>
+<label>Număr de bilete<select id="quantity"><option value="1">1 bilet</option><option value="2">2 bilete</option><option value="3">3 bilete</option></select></label>
+<button class="primary">Vezi biletele</button>
+<p>Numele ales va fi vizibil în joc. Folosește un pseudonim.</p>
+<a href="/">Bilete fără sincronizare</a></form>
+<p id="info" role="status"></p>
+<div id="session" hidden><h2 id="who"></h2><div id="live" role="status"></div>
+<button class="primary" id="ready">SUNT GATA</button>
+<p>Apasă pe numerele extrase pentru a le tăia. Jocul verifică automat linia și bingo, chiar dacă nu ai marcat toate numerele.</p><div id="cards"></div>
+<button id="leave">Ieși din cameră</button></div></main>
+<script src="../peer.js"></script><script>
+const one=q=>document.querySelector(q)
+let game,peer,conn,last,timeout,attempt=0
+const form=one('#join'),info=one('#info'),session=one('#session'),ready=one('#ready')
+const codeBox=one('#roomCode'),nick=one('#nickname')
+codeBox.value=new URLSearchParams(location.search).get('camera')||''
+let token=crypto.randomUUID()
+try{
+ token=localStorage.vlahutaId||token;localStorage.vlahutaId=token
+ nick.value=localStorage.vlahutaName||''
+}catch{}
+function save(){try{localStorage.setItem('marks-'+codeBox.value,JSON.stringify({tickets:game.tickets,marks:game.marks}))}catch{}}
+function update(i){
+ const section=one('#ticket'+i),rows=game.tickets[i]
+ const n=rows.flat().filter(x=>game.marks.includes(x)).length
+ const lines=rows.filter(row=>row.every(x=>!x||game.marks.includes(x))).length
+ section.querySelector('output').textContent=['','Linie!','Două linii!','Bingo!'][lines]
+ section.querySelector('span').textContent=n+' / 15'
+}
+function render(){
+
+ const cards=one('#cards')
+ cards.replaceChildren()
+ game.tickets.slice(0,game.count).forEach((ticket,i)=>{
+  const panel=document.createElement('section')
+  panel.id='ticket'+i
+  panel.innerHTML='<div><small>BILET '+(i+1)+'</small><output></output><span></span></div><article></article>'
+  cards.append(panel)
+  for(const n of ticket.flat()){
+   const cell=document.createElement(n?'button':'i')
+   panel.querySelector('article').append(cell)
+   if(!n)continue
+   cell.textContent=n;cell.classList.toggle("called",last.drawn.includes(n))
+   cell.setAttribute('aria-pressed',game.marks.includes(n))
+   cell.onclick=()=>{
+    if(!last.drawn.includes(n))return; if(game.marks.includes(n))game.marks=game.marks.filter(x=>x!==n)
+    else game.marks.push(n)
+    cell.setAttribute('aria-pressed',game.marks.includes(n))
+    update(i);save()
+   }
+  }
+  update(i)
+ })
+ save()
+}
+function show(d){
+ clearTimeout(timeout)
+ if(d.error){stop(d.error);return}
+ last=d
+ if(!game||JSON.stringify(game.tickets)!==JSON.stringify(d.tickets)){
+  let marks=[]
+  try{const saved=JSON.parse(localStorage.getItem('marks-'+codeBox.value));if(saved&&JSON.stringify(saved.tickets)===JSON.stringify(d.tickets))marks=saved.marks}catch{}
+  game={tickets:d.tickets,count:d.tickets.length,marks}
+ }
+ info.textContent='';session.hidden=false;form.hidden=true
+ one('#who').textContent=d.name+' · '+codeBox.value
+ ready.hidden=d.started
+ ready.textContent=d.ready?'✓ GATA · Anulează':'SUNT GATA'
+ one('#live').textContent=(d.started?'Număr curent: '+(d.drawn[0]||'—'):'Gata: '+d.readyCount+' / '+d.total)+'\n'+[...new Set([...d.results,d.status])].join('\n')
+ render()
+}
+function stop(message){
+ attempt++;clearTimeout(timeout);peer?.destroy()
+ form.hidden=false;session.hidden=true;form.querySelector('button').disabled=false
+ info.textContent=message
+}
+form.onsubmit=e=>{
+ e.preventDefault()
+ if(!nick.value.trim())return
+ try{localStorage.vlahutaName=nick.value.trim()}catch{}
+ const current=++attempt
+ form.querySelector('button').disabled=true
+ info.textContent='Conectare…'
+ const lost=()=>{if(current===attempt)stop('Conexiune întreruptă. Verifică numărul camerei și apasă „Vezi biletele” pentru reconectare.')}
+ timeout=setTimeout(lost,18000)
+ peer=new Peer()
+ peer.on('error',lost)
+ peer.once('open',()=>{
+  conn=peer.connect('vlahuta90-'+codeBox.value,{reliable:true})
+  conn.on('open',()=>conn.send({join:true,token,name:nick.value.trim(),count:+one('#quantity').value}))
+  conn.on('data',d=>{if(current===attempt)show(d)})
+  conn.on('close',lost);conn.on('error',lost)
+ })
+}
+ready.onclick=()=>conn.send({ready:!last.ready})
+one('#leave').onclick=()=>{
+ if(!last.started){conn.send({leave:true});setTimeout(()=>stop('Ai părăsit camera.'),200)}
+ else if(confirm('Părăsești jocul? Biletele rămân înscrise până la finalul partidei.'))stop('Ai părăsit camera.')
+}
+</script></html>
