@@ -86,7 +86,7 @@ function update(i){
  const section=one('#ticket'+i),rows=game.tickets[i]
  const n=rows.flat().filter(x=>game.marks.includes(x)).length
  const lines=rows.filter(row=>row.every(x=>!x||game.marks.includes(x))).length
- section.querySelector('output').textContent=['','Linie!','Două linii!','Bingo!'][lines]
+ section.querySelector('output').textContent=lines===3?'Bingo!':''
  section.querySelector('span').textContent=n+' / 15'
 }
 function render(){

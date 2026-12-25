@@ -1,3 +1,27 @@
+const launchPanel=document.getElementById('launchClock')
+const claimDial=document.getElementById('claimClock')
+const dialFrames=new Map()
+function hideDial(panel){
+ cancelAnimationFrame(dialFrames.get(panel))
+ dialFrames.delete(panel)
+ panel.hidden=true
+ if(panel===claimDial)prize.classList.remove('timing')
+}
+function showDial(panel,deadline){
+ hideDial(panel)
+ panel.hidden=false
+ if(panel===claimDial)prize.classList.add('timing')
+ const dial=panel.querySelector('.dial')||panel
+ const digit=dial.querySelector('span')
+ function paintDial(){
+  const left=Math.max(0,deadline-Date.now())
+  const n=String(Math.ceil(left/1000))
+  if(digit.textContent!==n)digit.textContent=n
+  dial.style.setProperty('--progress',left/50+'%')
+  if(left>0)dialFrames.set(panel,requestAnimationFrame(paintDial))
+ }
+ paintDial()
+}
 const accounts=new Map()
 let carry=0
 let price=0,stageWin='',winningNumber,champions=[],pot=[0,0],manualValues=[],roundEnd
@@ -39,11 +63,11 @@ function publish(){
  if(!started){
   clearTimeout(countdown)
   if(all){
-   if(!readyAt)readyAt=Date.now()+5000
+   if(!readyAt){readyAt=Date.now()+5000;showDial(launchPanel,readyAt)}
    countdown=setTimeout(()=>{
-    started=true;readyAt=0;begin();publish()
+    hideDial(launchPanel);started=true;readyAt=0;begin();publish()
    },Math.max(0,readyAt-Date.now()))
-  }else readyAt=0
+  }else{readyAt=0;hideDial(launchPanel)}
   start.disabled=true;start.textContent=all?'Toți sunt gata':'Așteptăm jucătorii'
  }
  byId('totals').textContent='Jucători: '+list.length+'  ·  Gata: '+ready+' / '+eligible.length
@@ -117,7 +141,7 @@ function connectPhone(c){
  c.on('error',()=>c.close())
 }
 function clearRound(){
- cancelCue();claims=[];
+ hideDial(launchPanel);cancelCue();claims=[];
  clearTimeout(roundEnd);stageWin='';champions=[];returnGame.disabled=false
  prize.classList.remove('celebrate');prize.querySelectorAll('canvas').forEach(c=>c.remove())
  price=0;priceInput.value='';priceInput.readOnly=false;priceInput.setCustomValidity('');lockPrice.hidden=false
@@ -186,9 +210,9 @@ function matches(full,number){
  }
  return found
 }
-let claims=[],cueSerial=0,waiting=0
+let claims=[],cueSerial=0
 function cancelCue(){
- cueSerial++;clearTimeout(announce);clearInterval(waiting)
+ cueSerial++;clearTimeout(announce);hideDial(claimDial)
  player.onended=player.onerror=null
 }
 function cue(key,next){
@@ -239,9 +263,7 @@ function moreWinners(){
  cue(claims.length===newHits.length?type:full?'extraB':'extraL',()=>{
   returnGame.textContent='Mai are cineva '+type.toLowerCase()+'?'
   cue(full?'askB':'askL',()=>{
-   let seconds=5
-   returnGame.textContent='Verificare · 5 s'
-   waiting=setInterval(()=>{if(--seconds>0)returnGame.textContent='Verificare · '+seconds+' s'},1000)
+   showDial(claimDial,Date.now()+5000)
    announce=setTimeout(settle,5000)
   })
  })
