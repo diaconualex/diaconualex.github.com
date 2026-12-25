@@ -4,6 +4,7 @@ const people=new Map(), byId=id=>document.getElementById(id)
 const switcher=byId('syncSwitch'),panel=byId('lobby'),note=byId('statusSync'),networkText=byId('network')
 const prizeText=prize.querySelector('p'),offlineText=prizeText.textContent
 function publish(){
+ panel.hidden=!hostMode||started
  const list=[...people.values()],ready=list.filter(p=>p.ready&&p.conn?.open).length
  const all=ready===list.length&&ready>0
  if(!started){
