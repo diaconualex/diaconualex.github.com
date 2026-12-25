@@ -8,7 +8,7 @@ function pools(total){
 function setPools(list){
  if(started)return
  pot=pools(list.reduce((sum,p)=>sum+p.paid,0))
- payouts.forEach((f,i)=>{f.readOnly=true;f.value=String(pot[i]/100);fitPrize(f)})
+ payouts.forEach((f,i)=>{f.readOnly=true;f.value=(pot[i]/100).toLocaleString('ro-RO',{useGrouping:false});fitPrize(f)})
 }
 const money=n=>(n/100).toLocaleString('ro-RO')+' lei'
 const cents=v=>/^\d{1,7}([.,]\d{1,2})?$/.test(v.trim())?Math.round(Number(v.replace(',','.'))*100):0
@@ -248,14 +248,14 @@ function moreWinners(){
 }
 function settle(){
  cancelCue()
- const full=results.length>0,lei=pot[+full]/100
+ const full=results.length>0
  stageWin=full?'bingo':'line'
- const share=100*Math.floor(lei/claims.length)
+ const share=50*Math.floor(pot[+full]/(50*claims.length))
  const remainder=pot[+full]-share*claims.length
  pot[+full]-=remainder
  if(full)carry=remainder
  else pot[1]+=remainder
- payouts.forEach((f,i)=>{f.value=String(pot[i]/100);fitPrize(f)})
+ payouts.forEach((f,i)=>{f.value=(pot[i]/100).toLocaleString('ro-RO',{useGrouping:false});fitPrize(f)})
  award.textContent='Premiu · '+money(pot[+full])+(remainder?' · '+money(remainder)+(full?' report la următorul Bingo':' la Bingo'):'')
  const shares=claims.map(({p})=>{
   p.balance+=share;p.won+=share
