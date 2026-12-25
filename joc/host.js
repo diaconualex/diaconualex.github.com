@@ -30,13 +30,20 @@ function publish(){
    badge.append(remove)
   }
   roster.append(badge)
-  if(p.conn?.open)p.conn.send({round,started,ended,status,ready:p.ready,total:list.length,readyCount:ready,tickets:p.tickets,drawn,results,name:p.name})
+  if(p.conn?.open)p.conn.send({round,started,ended,status,ready:p.ready,total:list.length,readyCount:ready,tickets:p.tickets,marks:[...p.marks],drawn,results,name:p.name})
  }
 }
 function connectPhone(c){
  let user
  c.on('data',d=>{
   if(!hostMode||!d||typeof d!=='object')return
+  if(user&&user.conn===c&&people.get(user.token)===user&&started&&!ended&&d.round===round&&typeof d.checked==='boolean'){
+   if(!drawn.includes(d.number)||!user.tickets.some(t=>t.some(row=>row.includes(d.number))))return
+   if(d.checked)user.marks.add(d.number)
+   else user.marks.delete(d.number)
+   if(!opening&&!notice)checkWins()
+   return
+  }
   if(d.leave&&user&&user.conn===c&&!started){
    people.delete(user.token);publish();c.close();return
   }
@@ -47,7 +54,7 @@ function connectPhone(c){
    if(!prev){
     if(started)return c.send({error:'Partida a început. Așteaptă jocul următor.'})
     if([...people.values()].some(p=>p.name.toLowerCase()===name.toLowerCase()))return c.send({error:'Numele este ocupat. Alege alt nume.'})
-    people.set(token,{name,token,ready:false,tickets:series().slice(0,d.count)})
+    people.set(token,{name,token,ready:false,marks:new Set(),tickets:series().slice(0,d.count)})
    }
    user=people.get(token);const old=user.conn;user.conn=c;old?.close()
    publish()
@@ -73,7 +80,7 @@ function newRound(){
  clearRound()
  for(const [id,p] of people){
   if(!p.conn?.open)people.delete(id)
-  else{p.ready=false;p.tickets=series().slice(0,p.tickets.length)}
+  else{p.ready=false;p.marks.clear();p.tickets=series().slice(0,p.tickets.length)}
  }
  publish()
 }
@@ -109,9 +116,12 @@ switcher.onclick=()=>{
 function afterDraw(){
  if(!hostMode)return
  notice=''
+ if(!checkWins())publish()
+}
+function checkWins(){
  const bingo=[],lines=[]
  for(const p of people.values())p.tickets.forEach((ticket,i)=>{
-  const filled=ticket.filter(row=>row.every(n=>!n||drawn.includes(n))).length
+  const filled=ticket.filter(row=>row.every(n=>!n||(drawn.includes(n)&&p.marks.has(n)))).length
   const who=p.name+' (bilet '+(i+1)+')'
   if(filled===3)bingo.push(who)
   if(filled&&!results.length)lines.push(who)
@@ -125,8 +135,10 @@ function afterDraw(){
   announce=setTimeout(()=>{
    claim(type);prizeText.textContent=notice
    if(ended){start.disabled=true;start.textContent='Partidă încheiată'}
-   else start.disabled=false
+   else start.disabled=!bag.length
   },1650)
+  publish();return true
  }
- publish()
+ return false
 }
+prize.addEventListener('close',()=>{if(hostMode&&started&&!ended&&!bag.length){notice='';checkWins()}})

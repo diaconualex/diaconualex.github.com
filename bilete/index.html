@@ -62,7 +62,7 @@ article .called{border:2px solid #ffcb54}
 <p id="info" role="status"></p>
 <div id="session" hidden><h2 id="who"></h2><div id="live" role="status"></div>
 <button class="primary" id="ready">SUNT GATA</button>
-<p>Apasă pe numerele extrase pentru a le tăia. Jocul verifică automat linia și bingo, chiar dacă nu ai marcat toate numerele.</p><div id="cards"></div>
+<p>Apasă pe numerele extrase pentru a le tăia. Pentru Linie trebuie să bifezi toate cele 5 numere de pe un rând. Pentru Bingo, toate cele 15 de pe bilet.</p><div id="cards"></div>
 <button id="leave">Ieși din cameră</button></div></main>
 <script src="../peer.js"></script><script>
 const one=q=>document.querySelector(q)
@@ -75,7 +75,6 @@ try{
  token=localStorage.vlahutaId||token;localStorage.vlahutaId=token
  nick.value=localStorage.vlahutaName||''
 }catch{}
-function save(){try{localStorage.setItem('marks-'+codeBox.value,JSON.stringify({tickets:game.tickets,marks:game.marks}))}catch{}}
 function update(i){
  const section=one('#ticket'+i),rows=game.tickets[i]
  const n=rows.flat().filter(x=>game.marks.includes(x)).length
@@ -99,25 +98,23 @@ function render(){
    cell.textContent=n;cell.classList.toggle("called",last.drawn.includes(n))
    cell.setAttribute('aria-pressed',game.marks.includes(n))
    cell.onclick=()=>{
-    if(!last.drawn.includes(n))return; if(game.marks.includes(n))game.marks=game.marks.filter(x=>x!==n)
+    if(!conn?.open||last.ended||!last.drawn.includes(n))return; if(game.marks.includes(n))game.marks=game.marks.filter(x=>x!==n)
     else game.marks.push(n)
     cell.setAttribute('aria-pressed',game.marks.includes(n))
-    update(i);save()
+    conn.send({round:last.round,number:n,checked:game.marks.includes(n)})
+    update(i)
    }
   }
   update(i)
  })
- save()
 }
 function show(d){
  clearTimeout(timeout)
  if(d.error){stop(d.error);return}
- last=d
- if(!game||JSON.stringify(game.tickets)!==JSON.stringify(d.tickets)){
-  let marks=[]
-  try{const saved=JSON.parse(localStorage.getItem('marks-'+codeBox.value));if(saved&&JSON.stringify(saved.tickets)===JSON.stringify(d.tickets))marks=saved.marks}catch{}
-  game={tickets:d.tickets,count:d.tickets.length,marks}
+ if(!game||last.round!==d.round||last.connection!==conn){
+  game={tickets:d.tickets,count:d.tickets.length,marks:d.marks||[]}
  }
+ last={...d,connection:conn}
  info.textContent='';session.hidden=false;form.hidden=true
  one('#who').textContent=d.name+' · '+codeBox.value
  ready.hidden=d.started

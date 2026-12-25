@@ -436,4 +436,4 @@ return data+xref+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref
 function pdf(){
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makePDF(qty.value/6, palette.querySelector("input:checked").value)],{type:'application/pdf'}));a.download='Bingo-'+qty.value+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-</script><script src="../peer.js"></script><script src="qr.js"></script><script src="host.js"></script></html>
+</script><script src="../peer.js"></script><script src="qr.js"></script><script src="host.js?v=marks1"></script></html>
