@@ -1,5 +1,14 @@
 const accounts=new Map()
-let price=0
+let price=0,stageWin='',winningNumber,champions=[],pot=[0,0],manualValues=[],roundEnd
+function pools(total){
+ const line=total<400?Math.round(total/4):Math.round(total/400)*100
+ return [line,total-line]
+}
+function setPools(list){
+ if(started)return
+ pot=pools(list.reduce((sum,p)=>sum+p.paid,0))
+ payouts.forEach((f,i)=>{f.readOnly=true;f.value=(pot[i]/100).toFixed(2).replace('.',',');fitPrize(f)})
+}
 const money=n=>(n/100).toLocaleString('ro-RO',{minimumFractionDigits:2})+' lei'
 const cents=v=>/^\d{1,7}([.,]\d{1,2})?$/.test(v.trim())?Math.round(Number(v.replace(',','.'))*100):0
 const priceInput=document.getElementById('cost'),lockPrice=document.getElementById('lockCost')
@@ -22,7 +31,9 @@ const switcher=byId('syncSwitch'),panel=byId('lobby'),note=byId('statusSync'),ne
 const prizeText=prize.querySelector('p'),offlineText=prizeText.textContent
 function publish(){
  panel.hidden=!hostMode||started
+ if(stageWin==='line')updateResumeButton()
  const list=[...people.values()],eligible=list.filter(p=>!spectator(p)),ready=eligible.filter(p=>p.ready&&p.conn?.open).length
+ setPools(list)
  const all=price>0&&ready===eligible.length&&ready>0
  if(!started){
   clearTimeout(countdown)
@@ -48,18 +59,24 @@ function publish(){
    badge.append(remove)
   }
   roster.append(badge)
-  if(p.conn?.open)p.conn.send({round,started,ended,status,ready:p.ready,total:eligible.length,price,balance:p.balance,paid:p.paid,won:p.won,spectator:spectator(p),readyCount:ready,tickets:p.tickets,marks:[...p.marks],drawn,results,name:p.name})
+  if(p.conn?.open)p.conn.send({round,stageWin,canResume:stageWin==="line"&&champions.includes(p),pot,started,ended,status,ready:p.ready,total:eligible.length,price,balance:p.balance,paid:p.paid,won:p.won,spectator:spectator(p),readyCount:ready,tickets:p.tickets,marks:[...p.marks],drawn,results,name:p.name})
  }
 }
 function connectPhone(c){
  let user
  c.on('data',d=>{
   if(!hostMode||!d||typeof d!=='object')return
+  if(d.resume&&user&&user.conn===c&&people.get(user.token)===user&&d.round===round&&champions.includes(user)&&stageWin==='line'){
+   resumeLine();return
+  }
   if(user&&user.conn===c&&people.get(user.token)===user&&started&&!ended&&d.round===round&&typeof d.checked==='boolean'){
    if(!drawn.includes(d.number)||!user.tickets.some(t=>t.some(row=>row.includes(d.number))))return
    if(d.checked)user.marks.add(d.number)
    else user.marks.delete(d.number)
-   if(!opening&&!notice)checkWins()
+   if(!stageWin){
+    if(opening&&results.length&&matches(true).length)setOpening(false)
+    if(!opening)checkWins()
+   }
    return
   }
   if(d.buy&&user&&user.conn===c&&people.get(user.token)===user&&!started&&round===d.round&&price>0&&d.price===price&&!user.paid){
@@ -100,6 +117,8 @@ function connectPhone(c){
  c.on('error',()=>c.close())
 }
 function clearRound(){
+ clearTimeout(roundEnd);stageWin='';champions=[];returnGame.disabled=false
+ prize.classList.remove('celebrate');prize.querySelectorAll('canvas').forEach(c=>c.remove())
  price=0;priceInput.value='';priceInput.readOnly=false;priceInput.setCustomValidity('');lockPrice.hidden=false
  clearTimeout(countdown);clearTimeout(announce);readyAt=0
  started=ended=false;results=[];notice='';round++
@@ -108,6 +127,9 @@ function clearRound(){
 }
 function newRound(){
  if(!confirm('Începi o rundă nouă cu bilete noi?'))return
+ nextRound()
+}
+function nextRound(){
  if(!started)for(const p of people.values())p.balance+=p.paid
  clearRound()
  for(const [id,p] of people){
@@ -118,12 +140,14 @@ function newRound(){
 }
 switcher.onclick=()=>{
  if((hostMode||drawn.length||opening)&&!confirm('Schimbi modul și închizi partida actuală?'))return
+ if(!hostMode)manualValues=payouts.map(f=>f.value)
  hostMode=!hostMode
  clearRound()
  switcher.setAttribute('aria-pressed',String(hostMode))
  switcher.textContent='JOC SINCRONIZAT · '+(hostMode?'ON':'OFF')
  panel.hidden=!hostMode;line.hidden=win.hidden=hostMode
  if(!hostMode){
+  payouts.forEach((f,i)=>{f.value=manualValues[i];f.readOnly=false;fitPrize(f)})
   accounts.clear();people.clear();hub?.destroy();prizeText.textContent=offlineText;return
  }
  player.src='data:audio/mpeg;base64,'+clips[1];player.volume=0;player.play().then(()=>player.pause()).catch(()=>{})
@@ -150,33 +174,82 @@ function afterDraw(){
  notice=''
  if(!checkWins())publish()
 }
-function checkWins(){
- const bingo=[],lines=[]
- for(const p of people.values())p.tickets.forEach((ticket,i)=>{
-  const filled=ticket.filter(row=>row.every(n=>!n||(drawn.includes(n)&&p.marks.has(n)))).length
-  const who=p.name+' (bilet '+(i+1)+')'
-  if(filled===3)bingo.push({p,who})
-  if(filled&&!results.length)lines.push({p,who})
- })
- if(bingo.length||lines.length){
-  const type=bingo.length?'Bingo':'Linie'
-  ended=!!bingo.length;running=false;schedule();render()
-  const winners=ended?bingo:lines
-  const prizeCents=cents((ended?bingoPay:linePay).value)
-  winners.forEach(({p},i)=>{
-   const share=Math.floor(prizeCents/winners.length)+(i<prizeCents%winners.length?1:0)
-   p.balance+=share;p.won+=share
+function matches(full,number){
+ const found=[]
+ for(const p of people.values()){
+  const idx=p.tickets.findIndex(ticket=>{
+   const complete=row=>row.every(n=>!n||(drawn.includes(n)&&p.marks.has(n)))
+   return full?ticket.every(complete):ticket.some(row=>complete(row)&&(!number||row.includes(number)))
   })
-  notice=type+'! '+winners.map(w=>w.who).join(', ')+' · '+money(prizeCents)
-  results.push(notice)
-  start.disabled=true
-  announce=setTimeout(()=>{
-   claim(type);prizeText.textContent=notice
-   if(ended){start.disabled=true;start.textContent='Partidă încheiată'}
-   else start.disabled=!bag.length
-  },1650)
-  publish();return true
+  if(idx>=0)found.push({p,idx})
  }
- return false
+ return found
 }
-prize.addEventListener('close',()=>{if(hostMode&&started&&!ended&&!bag.length){notice='';checkWins()}})
+function checkWins(){
+ if(!started||ended||stageWin||!drawn.length)return false
+ const full=results.length>0
+ const hits=matches(full)
+ if(!hits.length)return false
+ running=false;schedule();render();start.disabled=true
+ if(full){
+  stageWin='finalizing'
+  const first=hits[0]
+  finishAward([first],true)
+ }else{
+  const {p,idx}=hits[0]
+  const row=p.tickets[idx].find(r=>r.every(n=>!n||p.marks.has(n)))
+  winningNumber=drawn.find(n=>row.includes(n))
+  stageWin='collect'
+  notice='Posibilă linie la '+winningNumber+'. Verificăm marcajele timp de 5 secunde.'
+  start.textContent='Verificăm linia · '+winningNumber
+  publish()
+  announce=setTimeout(()=>{
+   const winners=matches(false,winningNumber)
+   if(winners.length)finishAward(winners,false)
+   else{
+    stageWin='';notice='';running=bag.length>0;render();schedule()
+    if(!checkWins())publish()
+   }
+  },5000)
+ }
+ return true
+}
+function finishAward(winners,full){
+ ended=full
+ stageWin=full?'bingo':'line'
+ champions=winners.map(w=>w.p)
+ const pool=pot[full?1:0],type=full?'Bingo':'Linie'
+ const names=winners.map(({p,idx},i)=>{
+  const share=Math.floor(pool/winners.length)+(i<pool%winners.length?1:0)
+  p.balance+=share;p.won+=share
+  return p.name+' · Bilet '+(idx+1)+' · '+money(share)
+ })
+ notice=type+'! '+names.join(' / ')
+ results.push(notice)
+ claim(type)
+ prize.classList.add('celebrate')
+ titleWin.textContent=full?'BINGO!':'LINIE!'
+ award.textContent='Premiu total · '+money(pool)
+ prizeText.textContent=names.join('\n')
+ start.disabled=true
+ start.textContent=full?'Partidă încheiată':'Linie câștigată'
+ if(full){
+  returnGame.disabled=false;returnGame.textContent='Rundă nouă'
+  roundEnd=setTimeout(nextRound,9000)
+ }else updateResumeButton()
+ publish();confetti(prize)
+}
+function updateResumeButton(){
+ returnGame.disabled=champions.some(p=>p.conn?.open)
+ returnGame.textContent=returnGame.disabled?'Așteptăm câștigătorul':'Continuați jocul'
+}
+function resumeLine(){
+ if(stageWin!=='line')return
+ stageWin='';notice='';prize.close();pendingLine=false;returnGame.disabled=false
+ prize.querySelectorAll('canvas').forEach(c=>c.remove())
+ if(checkWins())return
+ if(bag.length)begin(true)
+ else render()
+ publish()
+}
+prize.addEventListener('cancel',e=>{if(hostMode&&stageWin)e.preventDefault()})
