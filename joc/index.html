@@ -497,6 +497,7 @@ return rows})
 function makePDF(groups,index=0){
 const pages=groups.length
 let background=colors[index][1].slice(1).match(/../g).map(h=>(parseInt(h,16)/255).toFixed(4)).join(' ')
+const emptyCell=background.split(' ').map(v=>(.7*Number(v)+.3).toFixed(4)).join(' ')
 let objects=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'],kids=[]
 for(let p=1;p<=pages;p++){
 let stream='',ink='.07 .12 .24',green='0 .44 .41',gold='1 .76 .22'
@@ -516,7 +517,7 @@ fine(170,'Seria '+(group.first+i))
 fine(342,colors[index][2]+' RON')
 rows.forEach((row,r)=>row.forEach((n,c)=>{
 const a=x+8+c*42,b=y+8+r*52
-box(a,b,40,49,'1 1 1')
+box(a,b,40,49,n?'1 1 1':emptyCell)
 if(n)label(a+(n<10?12.8:5.55),b+34,26,n,'0 0 0')
 }))
 })
