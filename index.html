@@ -39,11 +39,11 @@ h2{font-size:20px;margin:0}
 @media(max-width:370px){main{padding-inline:7px}section{padding:9px}article{gap:3px}nav button{width:37px}h1{font-size:18px}footer button{padding-inline:5px}}
 header strong{color:#fff}header strong em{color:#ffcb54}.serial{font:bold clamp(12px,3.6vw,17px) monospace;letter-spacing:0;color:white}
 .value{padding:4px 6px;border-radius:6px;color:#0b1227;white-space:nowrap;font-size:12px}
-#cards section{padding-bottom:7px;border-top:2px solid var(--ticketColor,#38486a)}
-#cards section div{gap:6px;margin:6px 1px 0}
-#cards .serial,#cards .value,#cards section span{color:#a7b5ce;font:400 11px system-ui;letter-spacing:.2px;padding:0}
+#cards section{padding-bottom:0;border-top:2px solid #495570;border-top-color:color-mix(in srgb,var(--ticketColor) 42%,#131d36)}
+#cards section div{gap:6px;margin:0;padding:12px 10px 14px}
+#cards .serial,#cards .value,#cards section span{color:#8796b1;font:400 11px system-ui;letter-spacing:.2px;padding:0}
 #cards .value{background:none;display:flex;align-items:center;gap:5px;margin-left:auto}
-#cards .value:before{content:'';border-radius:50%;width:7px;height:7px;background:var(--ticketColor)}
+#cards .value:before{content:'';border-radius:50%;width:7px;height:7px;background:var(--ticketColor);opacity:.55}
 header strong{font-size:clamp(17px,4.6vw,22px);letter-spacing:-.7px}
 </style>
 <main>
@@ -151,7 +151,7 @@ function render(){
  game.tickets.slice(0,game.count).forEach((ticket,i)=>{
   const panel=document.createElement('section')
   panel.id='ticket'+i
-  panel.innerHTML='<div><small class="serial">#'+(game.first+i)+'</small></div><article></article><div style="margin:5px 0 0"><output></output><span></span></div>'
+  panel.innerHTML='<div><small class="serial">#'+(game.first+i)+'</small></div><article></article><div><output></output><span></span></div>'
   const [,tone,value]=denominations[game.valueIndex||0]
   panel.style.setProperty('--ticketColor',tone)
   const tag=document.createElement('b');tag.className='value';tag.textContent=value+' RON'
