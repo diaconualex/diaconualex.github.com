@@ -1,0 +1,70 @@
+<!doctype html><html lang="ro"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090e20"><title>Telecomandă · BINGOVLAHUTA59</title>
+<style>
+*{box-sizing:border-box}body{max-width:530px;margin:auto;padding:22px 15px 40px;background:radial-gradient(ellipse at top,#223258,transparent 65%),#090e20;color:#fff;min-height:100dvh;font:16px system-ui}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}strong{font:italic 900 22px Arial;letter-spacing:-1px}em,output{color:#ffcb54}small,label{color:#bccbe8;font-size:13px;font-weight:600}h1{font-size:23px;margin:6px 0 15px}p{line-height:1.55;color:#c2d0e9;font-size:15px}section,form{padding:16px;background:#131d36;border:1px solid #354263;border-radius:20px;margin:14px 0}button,input{font:600 17px system-ui;border-radius:12px;padding:13px;color:white;width:100%;border:1px solid #465574;background:#263451;touch-action:manipulation;min-width:0}button{cursor:pointer;min-height:52px}button:disabled{opacity:.55}button:active{transform:scale(.98)}.gold{background:linear-gradient(#ffe286,#ffb31e);color:#101a31;border:none;margin-top:12px}#number{display:grid;place-items:center;background:radial-gradient(circle at 35% 20%,#fff6b8,#ffbf27 53%,#bc6306 83%);color:#101a31;border-radius:50%;width:82px;height:82px;font:bold 40px Arial}label{flex:1;min-width:0;display:block}input{display:block;margin-top:6px;background:#0a1228;font-size:21px}input:read-only{color:#c4cfe4}input[type=range]{accent-color:#ffc745;padding:0;height:32px}output{float:right}#state{margin:4px 0;font-size:19px}#actions{margin-top:12px}#actions button{height:68px;font-size:21px}#status{margin-bottom:8px}#settings label+label{margin-top:14px}#bottom button{font-size:14px;padding:9px}#pairInput{letter-spacing:2px} [hidden]{display:none}
+</style>
+<header><strong>BINGO<em>VLAHUTA</em>59</strong><small>CONTROL</small></header>
+<p id="status" role="status">Telecomandă pentru jocul manual</p>
+<form id="connectForm"><h1>Conectează laptopul</h1><p>În pagina de joc, lasă „Joc sincronizat” pe OFF și apasă „Telecomandă”. Scanează codul QR sau introdu cele 12 cifre.</p><label>Cod privat<input id="pairInput" inputmode="numeric" autocomplete="off" required placeholder="000000 000000" maxlength="13"></label><button class="gold">Conectează</button></form>
+<main hidden>
+<section><div class="row"><div><small id="count"></small><h2 id="state"></h2></div><div id="number">–</div></div><button id="primary" class="gold"></button><div id="actions" class="row"><button id="line">Linie</button><button id="bingo">Bingo!</button></div></section>
+<section class="row"><label>Premiu Linie · lei<input id="a" placeholder="0" inputmode="decimal"></label><label>Premiu Bingo · lei<input id="b" placeholder="0" inputmode="decimal"></label></section>
+<section id="settings"><label>Interval <output id="seconds"></output><input id="speed" type="range" min="2" max="30"></label><label>Volum <output id="percent"></output><input id="volume" type="range"></label></section>
+<div id="bottom" class="row"><button id="reset">↻ Joc nou</button><button id="disconnect">Deconectare</button></div>
+</main>
+<script src="../peer.js"></script><script>
+const el=id=>document.getElementById(id),form=el('connectForm'),main=document.querySelector('main'),pin=el('pairInput'),primary=el('primary')
+let peer,channel,watch,state
+function closeLink(message){
+ clearTimeout(watch)
+ const old=peer;peer=channel=null;old?.destroy()
+ main.hidden=true;form.hidden=false;form.querySelector('button').disabled=false
+ el('status').textContent=message
+}
+function send(action,value,index){if(channel?.open)channel.send({action,value,index})}
+function paint(d){
+ state=d
+ main.hidden=false;form.hidden=true
+ el('status').textContent='● Conectat la laptop'
+ el('number').textContent=d.number||'–'
+ el('count').textContent=d.count+' / 90 extrase'
+ el('state').textContent=d.claim||(d.opening?'Anunț în curs':d.running?'În joc':!d.left?'Joc încheiat':d.count?'Pauză':'Pregătit')
+ primary.textContent=d.claim?d.back:d.opening?'Anunț în curs…':d.running?'Ⅱ Pauză':!d.left?'Joc încheiat':d.count?'▶ Continuă':'▶ Începe jocul'
+ primary.disabled=d.opening||(!d.left&&!d.claim)
+ el('line').disabled=el('bingo').disabled=!!d.claim||d.opening||!d.count
+ for(const [i,f] of [el('a'),el('b')].entries()){
+  f.readOnly=d.locked
+  if(document.activeElement!==f||d.locked)f.value=d.amounts[i]
+ }
+ for(const id of ['volume','speed']){
+  if(document.activeElement!==el(id))el(id).value=d[id]
+ }
+ labels()
+}
+function labels(){el('seconds').value=el('speed').value+' s';el('percent').value=el('volume').value+'%'}
+function connect(){
+ const code=pin.value.replace(/\s/g,'')
+ if(!/^\d{12}$/.test(code)){el('status').textContent='Introdu cele 12 cifre afișate pe laptop.';return}
+ form.querySelector('button').disabled=true;el('status').textContent='Conectare…'
+ const client=peer=new Peer()
+ const lost=()=>{if(peer===client)closeLink('Conexiune indisponibilă. Verifică pe laptop modul manual și codul privat.')}
+ watch=setTimeout(lost,16000)
+ client.on('error',lost)
+ client.once('open',()=>{
+  const c=channel=client.connect('v59-control-'+code.slice(0,6),{reliable:true})
+  c.on('open',()=>c.send({pin:code.slice(6)}))
+  c.on('data',d=>{if(c!==channel)return;clearTimeout(watch);if(d.error)closeLink(d.error);else paint(d)})
+  c.on('close',lost);c.on('error',lost)
+ })
+}
+primary.onclick=()=>send(state.claim?'back':state.running?'pause':'play')
+el('line').onclick=()=>send('Linie')
+el('bingo').onclick=()=>send('Bingo')
+el('reset').onclick=()=>{if(confirm('Începi un joc nou și ștergi extragerile?'))send('reset')}
+el('disconnect').onclick=()=>closeLink('Telefon deconectat.')
+for(const id of ['speed','volume'])el(id).oninput=()=>{labels();send(id,+el(id).value)}
+for(const [i,f] of [el('a'),el('b')].entries()){
+ f.oninput=()=>{const parts=f.value.replace(/[^0-9.,]/g,'').split(/[.,]/);f.value=parts[0].slice(0,7)+(parts.length>1?','+parts[1].slice(0,2):'');send('amount',f.value,i)}
+}
+form.onsubmit=e=>{e.preventDefault();connect()}
+if(/^#\d{12}$/.test(location.hash)){pin.value=location.hash.slice(1);history.replaceState(null,'',location.pathname);connect()}
+</script></html>

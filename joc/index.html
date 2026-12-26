@@ -238,8 +238,11 @@ header strong{color:#fff}header strong em{color:#ffcb54}@media(max-width:470px){
 #cost{background:#090e20;color:white;margin-bottom:6px}
 #lockCost:disabled{opacity:.55;cursor:default}
 @media(max-width:450px){#pricing{flex-basis:100%}#tiles button{font-size:12px;gap:3px}}
+#pairQR img{display:block;width:min(210px,55vw);height:auto;margin:auto}
+#pairButton[hidden]{display:none}
+@media(min-width:740px) and (max-width:1120px){header button{font-size:12px;padding:10px 8px}header strong{font-size:21px}#fullscreenBtn span{display:none}}
 </style>
-<header><strong>BINGO<em>VLAHUTA</em>59</strong><button id="syncSwitch" aria-pressed="false">JOC SINCRONIZAT · OFF</button><button id="generate" onclick="tickets.showModal()">▤　Generează bilete</button><button id="fullscreenBtn" type="button" aria-label="Ecran complet" title="Ecran complet" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="corners" d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/></svg><span>Ecran complet</span></button></header>
+<header><strong>BINGO<em>VLAHUTA</em>59</strong><button id="syncSwitch" aria-pressed="false">JOC SINCRONIZAT · OFF</button><button id="pairButton">Telecomandă</button><button id="generate" onclick="tickets.showModal()">▤　Generează bilete</button><button id="fullscreenBtn" type="button" aria-label="Ecran complet" title="Ecran complet" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="corners" d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/></svg><span>Ecran complet</span></button></header>
 <section id="lobby" hidden><a id="invite" target="_blank" rel="noopener"></a><div><small>COD CAMERĂ</small><div id="code">…</div><p>Scanează sau intră pe /bilete</p><button id="copyLink">Copiază linkul</button></div><div id="pricing"><small>PREȚ BILET · RON</small><div id="tiles" role="group" aria-label="Preț bilet"></div><input hidden id="cost" inputmode="numeric" placeholder="Altă sumă în RON" aria-label="Altă sumă în lei întregi" maxlength="7"><button id="lockCost" disabled>Confirmă prețul</button><p id="sales"></p></div><div id="players"><b id="totals"></b><p id="network"></p><div id="roster"></div><p id="statusSync"></p></div></section><main><section><small>NUMĂRUL CURENT</small><div id="stage"><div id="shadow"></div><div id="ball"><div id="face">–</div></div></div>
 <small>ULTIMELE 3 NUMERE</small><div id="recent"></div>
 <div class="row" id="clockRow"><span>Următoarea extragere</span><span id="remain">5 s</span></div><div id="track"><div id="fill"></div></div>
@@ -249,6 +252,7 @@ header strong{color:#fff}header strong em{color:#ffcb54}@media(max-width:470px){
 <footer><section><div><output id="sec">5 s</output><label for="speed">INTERVAL</label><input id="speed" type="range" min="2" max="30" value="5" oninput="sec.value=value+' s';schedule()"></div><div><output id="pct">80%</output><label for="vol">VOLUM</label><input type="range" id="vol" value="80" oninput="pct.value=value+'%'" onchange="speak(face.textContent==='–'?'Bingo':face.textContent)"></div><button onclick="resetGame()">↻　Joc nou</button></section>
 <section class="payouts"><label>PREMIU LINIE<span class="money"><input id="linePay" inputmode="decimal" placeholder="0" aria-label="Premiu linie în lei">LEI</span></label>
 <label>PREMIU BINGO<span class="money"><input id="bingoPay" inputmode="decimal" placeholder="0" aria-label="Premiu bingo în lei">LEI</span></label></section></footer><p id="msg"></p>
+<dialog id="pairBox" style="text-align:center;max-width:min(420px,95vw)"><h2>Telecomandă</h2><p id="pairInfo"></p><div id="pairQR"></div><p>Scanează codul sau intră pe <b>diaconualex.github.io/control/</b> și introdu codul privat.</p><div id="pairCode" style="font:bold 26px monospace;color:#ffcb54;margin:18px 0"></div><button id="unpair">Dezactivează</button> <button class="gold" onclick="pairBox.close()">Închide</button></dialog>
 <dialog id="tickets"><h2>Generează bilete</h2><p>6 bilete pe fiecare pagină A4 pe orizontală</p><p>Număr de bilete　<select id="qty"></select></p>Culoare fundal · <span id="shade">Galben</span><div role="radiogroup" aria-label="Culoare fundal" id="palette"></div><div class="row"><button onclick="tickets.close()">Închide</button><button class="gold" onclick="pdf()">Descarcă PDF</button></div></dialog>
 <div id="launchClock" hidden><b>Jocul începe în</b><div class="dial" role="timer"><span>5</span></div></div>
 <dialog id="prize"><h2 id="titleWin"></h2><div id="award"></div><p>Extragerea este oprită. Verifică biletul pe tablă.</p><div class="dial" id="claimClock" role="timer" hidden><span>5</span></div><button id="returnGame" onclick="if(hostMode){if(ended)nextRound()}else{prize.close();if(pendingLine)toggle()}">Înapoi la joc</button></dialog>
@@ -472,7 +476,7 @@ function claim(t){
   player.onended=()=>{player.onended=null;speak('Congrats')}
  }
 }
-function resetGame(){if(hostMode){newRound();return}if(drawn.length&&!confirm('Începi un joc nou? Numerele extrase vor fi șterse.'))return
+function resetGame(remote=false){if(hostMode){newRound();return}if(remote!==true&&drawn.length&&!confirm('Începi un joc nou? Numerele extrase vor fi șterse.'))return
 if(opening)setOpening(false);pendingLine=false;running=false;fraction=lastTick=0;player.onended=null;player.pause();stage.querySelectorAll(".leaving").forEach(el=>el.remove());drawn=[];bag=shuffle(range(90));stage.classList.remove('drawing');schedule();render()}
 render()
 </script>
@@ -541,4 +545,4 @@ async function pdf(){
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch(e){alert(e.message)}finally{button.disabled=false}
 }
-</script><script src="../peer.js"></script><script src="../celebration.js"></script><script src="qr.js"></script><script src="host.js?v=prices59"></script></html>
+</script><script src="../peer.js"></script><script src="../celebration.js"></script><script src="qr.js"></script><script src="host.js?v=remote1"></script><script src="remote.js"></script></html>

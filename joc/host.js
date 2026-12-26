@@ -197,7 +197,10 @@ function nextRound(){
 switcher.onclick=()=>{
  if((hostMode||drawn.length||opening)&&!confirm('Schimbi modul și închizi partida actuală?'))return
  if(!hostMode)manualValues=payouts.map(f=>f.value)
- hostMode=!hostMode;byId("generate").hidden=hostMode
+ hostMode=!hostMode
+ document.getElementById('pairButton').hidden=hostMode
+ if(hostMode)window.stopManualRemote?.()
+ byId("generate").hidden=hostMode
  clearRound()
  switcher.setAttribute('aria-pressed',String(hostMode))
  switcher.textContent='JOC SINCRONIZAT · '+(hostMode?'ON':'OFF')
