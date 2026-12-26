@@ -495,11 +495,11 @@ const group=groups[p-1]
 group.tickets.forEach((rows,i)=>{
 const x=20+(i%2)*410,y=17+Math.floor(i/2)*190
 box(x,y,392,181,background)
-box(x+8,y+7,376,27,ink)
-label(x+16,y+25,14,'BINGO','1 1 1')
-label(x+63,y+25,14,'VLAHUTA',gold)
-label(x+130,y+25,14,'59','1 1 1')
-label(x+190,y+25,12,'SERIA '+(group.first+i),'1 1 1')
+box(x+8,y+7,376,27,'1 1 1')
+label(x+16,y+25,14,'BINGO','0 0 0')
+label(x+63,y+25,14,'VLAHUTA','.73 .48 .015')
+label(x+130,y+25,14,'59','0 0 0')
+label(x+190,y+25,12,'SERIA '+(group.first+i),'0 0 0')
 box(x+307,y+10,73,21,background)
 label(x+316,y+25,13,colors[index][2]+' RON','0 0 0')
 rows.forEach((row,r)=>row.forEach((n,c)=>{

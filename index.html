@@ -37,8 +37,7 @@ dialog{color:inherit;margin:auto;width:min(92%,380px);padding:22px}
 dialog::backdrop{background:#030817cc}
 h2{font-size:20px;margin:0}
 @media(max-width:370px){main{padding-inline:7px}section{padding:9px}article{gap:3px}nav button{width:37px}h1{font-size:18px}footer button{padding-inline:5px}}
-header strong{color:#fff}header strong em{color:#ffcb54}.ticketLogo{font:italic 900 clamp(12px,3.8vw,20px) Arial;letter-spacing:-.6px;color:white}
-.serial{font:bold clamp(12px,3.6vw,17px) monospace;letter-spacing:0;color:white}
+header strong{color:#fff}header strong em{color:#ffcb54}.serial{font:bold clamp(12px,3.6vw,17px) monospace;letter-spacing:0;color:white}
 .value{padding:4px 6px;border-radius:6px;color:#0b1227;white-space:nowrap;font-size:12px}
 #cards section{border-top:4px solid var(--ticketColor,#38486a)}
 #cards section div{gap:4px}
@@ -148,7 +147,7 @@ function render(){
  game.tickets.slice(0,game.count).forEach((ticket,i)=>{
   const panel=document.createElement('section')
   panel.id='ticket'+i
-  panel.innerHTML='<div><strong class="ticketLogo">BINGO<em>VLAHUTA</em>59</strong><small class="serial">#'+(game.first+i)+'</small></div><article></article><div style="margin:5px 0 0"><output></output><span></span></div>'
+  panel.innerHTML='<div><small class="serial">#'+(game.first+i)+'</small></div><article></article><div style="margin:5px 0 0"><output></output><span></span></div>'
   const [,tone,value]=denominations[game.valueIndex||0]
   panel.style.setProperty('--ticketColor',tone)
   const tag=document.createElement('b');tag.className='value';tag.style.background=tone;tag.textContent=value+' RON'
