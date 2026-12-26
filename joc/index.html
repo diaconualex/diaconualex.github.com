@@ -1,4 +1,4 @@
-<!doctype html><html lang="ro"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>BINGOVLAHUTA</title>
+<!doctype html><html lang="ro"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>BINGOVLAHUTA59</title>
 <style>
 *{box-sizing:border-box}body{min-height:100vh;margin:0;padding:0 0 1.5dvh;background:radial-gradient(ellipse at 20% 30%,#192447,transparent 58%),#090e20;color:#f6f7ff;font:16px system-ui}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:26px 0}strong{font:bold italic 33px Arial;letter-spacing:-2px}em{color:#ffcb54}button,input,select{cursor:pointer;font:inherit;accent-color:#ffc349}button,select{border:1px solid #394365;color:inherit;background:#212b47;border-radius:12px;padding:12px 17px;font-weight:650}button:hover{filter:brightness(1.2)}button:active{transform:scale(.97)}main{display:grid;grid-template-columns:36% 1fr;gap:20px}section,footer,dialog{background:#121b33;border:1px solid #2b3656;border-radius:22px;padding:24px;color:inherit}section:first-child{text-align:center;background:radial-gradient(circle at 50% 33%,#354276,#141d38 58%);overflow:hidden}small,label{font-size:12px;letter-spacing:1.6px;font-weight:700;color:#acbbdb}#stage{height:268px;display:grid;place-items:center;position:relative;perspective:700px}#stage:before,#stage:after{content:'';position:absolute;width:91%;height:46%;border:1px solid #ffffff28;border-radius:50%;transform:rotate(-25deg)}#stage:after{transform:rotate(25deg)}#ball,.leaving{position:relative;z-index:1;width:206px;aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 34% 22%,#fff 0%,#e0e6f0 30%,#97a5bc 56%,#46536b 72%,#cbd7ed 81%);box-shadow:inset 2px 3px 6px #fff,inset -4px -6px 9px #cbd9f999,0 0 42px #cfddff25}
 #ball:after,.leaving:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 29% 10% at 38% 10%,#fff,transparent),radial-gradient(ellipse 4% 19% at 92% 48%,#ffffff66,transparent);transform:rotate(-17deg);pointer-events:none}
@@ -226,9 +226,10 @@ header{flex-wrap:wrap}
 #prize.timing p{max-height:20dvh;margin:12px auto}
 #prize.celebrate{max-height:94dvh}
 @media(max-height:540px){#prize.celebrate{padding:10px;overflow:auto}#prize.timing p{margin:4px}#claimClock{margin:4px auto}}
+header strong{color:#fff}header strong em{color:#ffcb54}@media(max-width:470px){header strong{font-size:clamp(16px,4.6vw,22px)}header{flex-wrap:wrap}}
 </style>
-<header><strong>BINGO<em>VLAHUTA</em></strong><button id="syncSwitch" aria-pressed="false">JOC SINCRONIZAT · OFF</button><button id="generate" onclick="tickets.showModal()">▤　Generează bilete</button><button id="fullscreenBtn" type="button" aria-label="Ecran complet" title="Ecran complet" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="corners" d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/></svg><span>Ecran complet</span></button></header>
-<section id="lobby" hidden><a id="invite" target="_blank" rel="noopener"></a><div><small>COD CAMERĂ</small><div id="code">…</div><p>Scanează sau intră pe /bilete</p><button id="copyLink">Copiază linkul</button></div><div style="max-width:210px"><label for="cost">PREȚ BILET · LEI</label><input id="cost" inputmode="numeric" placeholder="Lei întregi" maxlength="10" style="border:1px solid #495a85;border-radius:10px;padding:8px;color:#ffcb54;background:#090e20;font:bold 24px Arial;margin:6px 0"><button id="lockCost">Confirmă prețul</button><p id="sales"></p></div><div id="players"><b id="totals"></b><p id="network"></p><div id="roster"></div><p id="statusSync"></p></div></section><main><section><small>NUMĂRUL CURENT</small><div id="stage"><div id="shadow"></div><div id="ball"><div id="face">–</div></div></div>
+<header><strong>BINGO<em>VLAHUTA</em>59</strong><button id="syncSwitch" aria-pressed="false">JOC SINCRONIZAT · OFF</button><button id="generate" onclick="tickets.showModal()">▤　Generează bilete</button><button id="fullscreenBtn" type="button" aria-label="Ecran complet" title="Ecran complet" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="corners" d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/></svg><span>Ecran complet</span></button></header>
+<section id="lobby" hidden><a id="invite" target="_blank" rel="noopener"></a><div><small>COD CAMERĂ</small><div id="code">…</div><p>Scanează sau intră pe /bilete</p><button id="copyLink">Copiază linkul</button></div><div style="max-width:210px"><label for="cost">PREȚ BILET · LEI</label><input id="cost" inputmode="numeric" placeholder="1, 2, 3, 5, 10" maxlength="2" style="border:1px solid #495a85;border-radius:10px;padding:8px;color:#ffcb54;background:#090e20;font:bold 24px Arial;margin:6px 0"><button id="lockCost">Confirmă prețul</button><p id="sales"></p></div><div id="players"><b id="totals"></b><p id="network"></p><div id="roster"></div><p id="statusSync"></p></div></section><main><section><small>NUMĂRUL CURENT</small><div id="stage"><div id="shadow"></div><div id="ball"><div id="face">–</div></div></div>
 <small>ULTIMELE 3 NUMERE</small><div id="recent"></div>
 <div class="row" id="clockRow"><span>Următoarea extragere</span><span id="remain">5 s</span></div><div id="track"><div id="fill"></div></div>
 <button class="gold" id="start" onclick="toggle()">▶　Începe jocul</button>
@@ -237,7 +238,7 @@ header{flex-wrap:wrap}
 <footer><section><div><output id="sec">5 s</output><label for="speed">INTERVAL</label><input id="speed" type="range" min="2" max="30" value="5" oninput="sec.value=value+' s';schedule()"></div><div><output id="pct">80%</output><label for="vol">VOLUM</label><input type="range" id="vol" value="80" oninput="pct.value=value+'%'" onchange="speak(face.textContent==='–'?'Bingo':face.textContent)"></div><button onclick="resetGame()">↻　Joc nou</button></section>
 <section class="payouts"><label>PREMIU LINIE<span class="money"><input id="linePay" inputmode="decimal" placeholder="0" aria-label="Premiu linie în lei">LEI</span></label>
 <label>PREMIU BINGO<span class="money"><input id="bingoPay" inputmode="decimal" placeholder="0" aria-label="Premiu bingo în lei">LEI</span></label></section></footer><p id="msg"></p>
-<dialog id="tickets"><h2>Generează bilete</h2><p>6 bilete pe fiecare pagină A4 pe orizontală</p><p>Număr de bilete　<select id="qty"></select></p>Culoare fundal · <span id="shade">Albastru</span><div role="radiogroup" aria-label="Culoare fundal" id="palette"></div><div class="row"><button onclick="tickets.close()">Închide</button><button class="gold" onclick="pdf()">Descarcă PDF</button></div></dialog>
+<dialog id="tickets"><h2>Generează bilete</h2><p>6 bilete pe fiecare pagină A4 pe orizontală</p><p>Număr de bilete　<select id="qty"></select></p>Culoare fundal · <span id="shade">Galben</span><div role="radiogroup" aria-label="Culoare fundal" id="palette"></div><div class="row"><button onclick="tickets.close()">Închide</button><button class="gold" onclick="pdf()">Descarcă PDF</button></div></dialog>
 <div id="launchClock" hidden><b>Jocul începe în</b><div class="dial" role="timer"><span>5</span></div></div>
 <dialog id="prize"><h2 id="titleWin"></h2><div id="award"></div><p>Extragerea este oprită. Verifică biletul pe tablă.</p><div class="dial" id="claimClock" role="timer" hidden><span>5</span></div><button id="returnGame" onclick="if(hostMode){if(ended)nextRound()}else{prize.close();if(pendingLine)toggle()}">Înapoi la joc</button></dialog>
 <script>
@@ -267,8 +268,52 @@ fullButton.onclick=async()=>{
 }
 const range=n=>Array.from({length:n},(_,i)=>i+1)
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const colors=[['Albastru','#c7e3fc'],['Mentă','#c5ebdc'],['Lila','#ded2fa'],['Roz','#fad1df'],['Piersică','#ffdcc3'],['Galben','#faeab5']]
-palette.innerHTML=colors.map(([name,color],i)=>'<input type="radio" name="pastel" value="'+i+'" title="'+name+'" aria-label="'+name+'" style="background:'+color+'" '+(i?'':'checked')+'>').join('')
+const denominations=[['Galben','#ffe17a',1],['Roșu','#ff9393',2],['Verde','#93e3b1',3],['Albastru','#98ceff',5],['Portocaliu','#ffb46e',10]]
+// Serialize PDF, room and local ticket reservations across tabs in the same browser.
+function issueTickets(size,batches=1,existing=null){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('vlahuta59-tickets',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('issued').createIndex('numbers','signature',{unique:true})
+  const fail=()=>reject(Error('Registrul biletelor nu este disponibil. Verifică stocarea locală.'))
+  request.onerror=request.onblocked=fail
+  request.onsuccess=()=>{
+   const db=request.result,tx=db.transaction('issued','readwrite'),table=tx.objectStore('issued')
+   const result=[]
+   tx.oncomplete=()=>{db.close();resolve(result)}
+   tx.onabort=()=>{db.close();fail()}
+   const ids=table.getAllKeys(),sets=table.index('numbers').getAllKeys()
+   sets.onsuccess=()=>{
+    try{
+     const used=new Set(ids.result),seen=new Set(sets.result)
+     const low=location.protocol==='file:'?70000:10000,high=low===70000?99999:69999
+     for(let group=0;group<batches;group++){
+      const span=high-low-size+2,offset=Math.floor(Math.random()*span)
+      let first
+      search:for(let step=0;step<span;step++){
+       const start=low+(offset+step)%span
+       for(let j=0;j<size;j++)if(used.has(start+j))continue search
+       first=start;break
+      }
+      if(!first)throw Error('Nu mai există suficiente serii consecutive disponibile.')
+      let tickets,keys
+      for(let attempt=0;attempt<100;attempt++){
+       tickets=existing||series().slice(0,size)
+       keys=tickets.map(t=>t.flat().filter(Boolean).sort((a,b)=>a-b).join('-'))
+       if(new Set(keys).size===size&&keys.every(k=>!seen.has(k)))break
+       if(existing||attempt===99)throw Error('Combinație deja emisă.')
+      }
+      keys.forEach((signature,i)=>{
+       table.add({signature},first+i);used.add(first+i);seen.add(signature)
+      })
+      result.push({first,tickets})
+     }
+    }catch(err){reject(err);tx.abort()}
+   }
+  }
+ })
+}
+const colors=denominations
+palette.innerHTML=colors.map(([name,color,price],i)=>'<label style="display:grid;justify-items:center;gap:7px;letter-spacing:0"><input type="radio" name="pastel" value="'+i+'" aria-label="'+name+' '+price+' RON" style="background:'+color+'" '+(i?'':'checked')+'>'+price+' RON</label>').join('')
 palette.onchange=e=>shade.textContent=colors[e.target.value][0]
 qty.innerHTML=range(100).map(i=>'<option>'+6*i+'</option>').join('')
 let drawn=[],bag=shuffle(range(90)),timer,running=false
@@ -438,22 +483,29 @@ idx.forEach((r,i)=>rows[r][c]=nums[i])
 }
 return rows})
 }
-function makePDF(pages,index=0){
+function makePDF(groups,index=0){
+const pages=groups.length
 let background=colors[index][1].slice(1).match(/../g).map(h=>(parseInt(h,16)/255).toFixed(4)).join(' ')
 let objects=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'],kids=[]
 for(let p=1;p<=pages;p++){
 let stream='',ink='.07 .12 .24',green='0 .44 .41',gold='1 .76 .22'
 function box(x,y,w,h,color){stream+=color+' rg '+x+' '+(595-y-h)+' '+w+' '+h+' re f\n'}
 function label(x,y,size,t,color=ink){stream+=color+' rg BT /F '+size+' Tf '+x+' '+(595-y)+' Td ('+t+') Tj ET\n'}
-series().forEach((rows,i)=>{
-let x=20+(i%2)*410,y=41+Math.floor(i/2)*185
-if(i<2){
-box(x,20,392,555,background)
-}
+const group=groups[p-1]
+group.tickets.forEach((rows,i)=>{
+const x=20+(i%2)*410,y=17+Math.floor(i/2)*190
+box(x,y,392,181,background)
+box(x+8,y+7,376,27,ink)
+label(x+16,y+25,14,'BINGO','1 1 1')
+label(x+63,y+25,14,'VLAHUTA',gold)
+label(x+130,y+25,14,'59','1 1 1')
+label(x+190,y+25,12,'SERIA '+(group.first+i),'1 1 1')
+box(x+307,y+10,73,21,background)
+label(x+316,y+25,13,colors[index][2]+' RON','0 0 0')
 rows.forEach((row,r)=>row.forEach((n,c)=>{
-let a=x+12+c*41.25,b=y+r*49
-box(a,b,38,46,'1 1 1')
-if(n)label(a+(n<10?11.8:4.55),b+32,26,n,'0 0 0')
+const a=x+8+c*42,b=y+40+r*45
+box(a,b,40,43,'1 1 1')
+if(n)label(a+(n<10?12.8:5.55),b+31,26,n,'0 0 0')
 }))
 })
 let id=objects.length;kids.push(id+' 0 R')
@@ -464,7 +516,16 @@ let data='%PDF-1.4\n',xref='xref\n0 '+objects.length+'\n0000000000 65535 f \n'
 objects.forEach((o,i)=>{if(i){xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=i+' 0 obj\n'+o+'\nendobj\n'}})
 return data+xref+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF'
 }
-function pdf(){
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makePDF(qty.value/6, palette.querySelector("input:checked").value)],{type:'application/pdf'}));a.download='Bingo-'+qty.value+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+async function pdf(){
+ const index=+palette.querySelector("input:checked").value
+ const button=tickets.querySelector('.gold')
+ button.disabled=true
+ try{
+  const groups=await issueTickets(6,qty.value/6)
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([makePDF(groups,index)],{type:'application/pdf'}))
+  a.download='BINGOVLAHUTA59-'+colors[index][2]+'RON-'+groups[0].first+'.pdf'
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch(e){alert(e.message)}finally{button.disabled=false}
 }
-</script><script src="../peer.js"></script><script src="../celebration.js"></script><script src="qr.js"></script><script src="host.js?v=final6"></script></html>
+</script><script src="../peer.js"></script><script src="../celebration.js"></script><script src="qr.js"></script><script src="host.js?v=59a"></script></html>

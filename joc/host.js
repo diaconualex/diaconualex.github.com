@@ -40,7 +40,7 @@ const priceInput=document.getElementById('cost'),lockPrice=document.getElementBy
 lockPrice.onclick=()=>{
  if(started||price)return
  price=cents(priceInput.value)
- if(!price||price%100){price=0;priceInput.focus();priceInput.setCustomValidity('Introdu un preț pozitiv în lei întregi.');priceInput.reportValidity();return}
+ if(!denominations.some(d=>d[2]*100===price)){price=0;priceInput.focus();priceInput.setCustomValidity('Alege 1, 2, 3, 5 sau 10 RON.');priceInput.reportValidity();return}
  priceInput.readOnly=true;lockPrice.hidden=true;publish()
 }
 priceInput.oninput=()=>priceInput.setCustomValidity('')
@@ -86,12 +86,12 @@ function publish(){
    badge.append(remove)
   }
   roster.append(badge)
-  if(p.conn?.open)p.conn.send({round,stageWin,target:results.length?'Bingo':'Linie',celebrate:champions.includes(p),pot,started,ended,status,ready:p.ready,total:eligible.length,price,balance:p.balance,paid:p.paid,won:p.won,readyCount:ready,tickets:p.tickets,marks:[...p.marks],drawn,results,name:p.name})
+  if(p.conn?.open)p.conn.send({round,stageWin,target:results.length?'Bingo':'Linie',celebrate:champions.includes(p),pot,started,ended,status,ready:p.ready,total:eligible.length,price,balance:p.balance,paid:p.paid,won:p.won,readyCount:ready,first:p.first,tickets:p.tickets,marks:[...p.marks],drawn,results,name:p.name})
  }
 }
 function connectPhone(c){
  let user
- c.on('data',d=>{
+ c.on('data',async d=>{
   if(!hostMode||!d||typeof d!=='object')return
   if(user&&user.conn===c&&people.get(user.token)===user&&started&&!ended&&d.round===round&&typeof d.checked==='boolean'){
    if(!drawn.includes(d.number)||!user.tickets.some(t=>t.some(row=>row.includes(d.number))))return
@@ -106,7 +106,13 @@ function connectPhone(c){
   }
   if(d.buy&&user&&user.conn===c&&people.get(user.token)===user&&!started&&round===d.round&&price>0&&d.price===price&&!user.paid){
    if(!Number.isInteger(d.buy)||d.buy<1||d.buy>3)return
-   user.tickets=series().slice(0,d.buy)
+   if(user.issuing)return
+   user.issuing=true
+   try{
+    const [group]=await issueTickets(d.buy)
+    if(!hostMode||people.get(user.token)!==user||d.round!==round||user.paid||user.conn!==c)return
+    user.first=group.first;user.tickets=group.tickets
+   }catch(e){c.send({error:e.message});return}finally{user.issuing=false}
    user.paid=price*d.buy;user.balance-=user.paid
    publish();return
   }
@@ -255,7 +261,7 @@ function moreWinners(){
  const type=full?'Bingo':'Linie'
  titleWin.textContent=type.toUpperCase()+'!'
  award.textContent='Premiu · '+money(pot[+full])
- prizeText.textContent=claims.map(w=>w.p.name+' · Bilet '+(w.idx+1)).join('\n')
+ prizeText.textContent=claims.map(w=>w.p.name+' · #'+(w.p.first+w.idx)).join('\n')
  start.textContent=type+'!'
  returnGame.textContent=type+'!'
  confetti(prize)
