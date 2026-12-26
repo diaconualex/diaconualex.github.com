@@ -227,9 +227,20 @@ header{flex-wrap:wrap}
 #prize.celebrate{max-height:94dvh}
 @media(max-height:540px){#prize.celebrate{padding:10px;overflow:auto}#prize.timing p{margin:4px}#claimClock{margin:4px auto}}
 header strong{color:#fff}header strong em{color:#ffcb54}@media(max-width:470px){header strong{font-size:clamp(16px,4.6vw,22px)}header{flex-wrap:wrap}}
+#pricing{flex:0 1 338px;min-width:0;width:100%}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0}
+#tiles button{width:100%;height:43px;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 3px;border-radius:10px;font-size:14px;white-space:nowrap}
+#tiles button:before{content:'';background:var(--tone);width:10px;height:10px;border-radius:50%}
+#tiles button[aria-pressed=true]{color:#091328;background:var(--tone);border-color:var(--tone)}
+#tiles button[aria-pressed=true]:before{background:#091328}
+#tiles button:disabled{cursor:default}
+#cost,#lockCost{border:1px solid #495a85;border-radius:10px;padding:8px;width:100%;margin:0;font:600 16px system-ui}
+#cost{background:#090e20;color:white;margin-bottom:6px}
+#lockCost:disabled{opacity:.55;cursor:default}
+@media(max-width:450px){#pricing{flex-basis:100%}#tiles button{font-size:12px;gap:3px}}
 </style>
 <header><strong>BINGO<em>VLAHUTA</em>59</strong><button id="syncSwitch" aria-pressed="false">JOC SINCRONIZAT · OFF</button><button id="generate" onclick="tickets.showModal()">▤　Generează bilete</button><button id="fullscreenBtn" type="button" aria-label="Ecran complet" title="Ecran complet" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="corners" d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/></svg><span>Ecran complet</span></button></header>
-<section id="lobby" hidden><a id="invite" target="_blank" rel="noopener"></a><div><small>COD CAMERĂ</small><div id="code">…</div><p>Scanează sau intră pe /bilete</p><button id="copyLink">Copiază linkul</button></div><div style="max-width:210px"><label for="cost">PREȚ BILET · LEI</label><input id="cost" inputmode="numeric" placeholder="1, 2, 3, 5, 10" maxlength="2" style="border:1px solid #495a85;border-radius:10px;padding:8px;color:#ffcb54;background:#090e20;font:bold 24px Arial;margin:6px 0"><button id="lockCost">Confirmă prețul</button><p id="sales"></p></div><div id="players"><b id="totals"></b><p id="network"></p><div id="roster"></div><p id="statusSync"></p></div></section><main><section><small>NUMĂRUL CURENT</small><div id="stage"><div id="shadow"></div><div id="ball"><div id="face">–</div></div></div>
+<section id="lobby" hidden><a id="invite" target="_blank" rel="noopener"></a><div><small>COD CAMERĂ</small><div id="code">…</div><p>Scanează sau intră pe /bilete</p><button id="copyLink">Copiază linkul</button></div><div id="pricing"><small>PREȚ BILET · RON</small><div id="tiles" role="group" aria-label="Preț bilet"></div><input hidden id="cost" inputmode="numeric" placeholder="Altă sumă în RON" aria-label="Altă sumă în lei întregi" maxlength="7"><button id="lockCost" disabled>Confirmă prețul</button><p id="sales"></p></div><div id="players"><b id="totals"></b><p id="network"></p><div id="roster"></div><p id="statusSync"></p></div></section><main><section><small>NUMĂRUL CURENT</small><div id="stage"><div id="shadow"></div><div id="ball"><div id="face">–</div></div></div>
 <small>ULTIMELE 3 NUMERE</small><div id="recent"></div>
 <div class="row" id="clockRow"><span>Următoarea extragere</span><span id="remain">5 s</span></div><div id="track"><div id="fill"></div></div>
 <button class="gold" id="start" onclick="toggle()">▶　Începe jocul</button>
@@ -530,4 +541,4 @@ async function pdf(){
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch(e){alert(e.message)}finally{button.disabled=false}
 }
-</script><script src="../peer.js"></script><script src="../celebration.js"></script><script src="qr.js"></script><script src="host.js?v=59a"></script></html>
+</script><script src="../peer.js"></script><script src="../celebration.js"></script><script src="qr.js"></script><script src="host.js?v=prices59"></script></html>

@@ -37,13 +37,38 @@ function setPools(list){
 const money=n=>(n/100).toLocaleString('ro-RO')+' lei'
 const cents=v=>/^\d{1,7}([.,]\d{1,2})?$/.test(v.trim())?Math.round(Number(v.replace(',','.'))*100):0
 const priceInput=document.getElementById('cost'),lockPrice=document.getElementById('lockCost')
+const tileBox=document.getElementById('tiles')
+const tileButtons=[...denominations,[null,'#d7e2f5',null]].map(([,tone,value])=>{
+ const button=document.createElement('button')
+ button.type='button'
+ button.style.setProperty('--tone',tone)
+ button.textContent=value?value+' RON':'Altă sumă'
+ button.setAttribute('aria-pressed','false')
+ button.onclick=()=>{
+  if(price||started)return
+  tileButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+  priceInput.hidden=!!value
+  priceInput.value=value||''
+  priceInput.setCustomValidity('')
+  lockPrice.disabled=!value
+  if(!value)priceInput.focus()
+ }
+ tileBox.append(button)
+ return button
+})
+function resetPriceTiles(){
+ tileButtons.forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false')})
+ priceInput.hidden=true;lockPrice.disabled=true
+}
 lockPrice.onclick=()=>{
  if(started||price)return
  price=cents(priceInput.value)
- if(!denominations.some(d=>d[2]*100===price)){price=0;priceInput.focus();priceInput.setCustomValidity('Alege 1, 2, 3, 5 sau 10 RON.');priceInput.reportValidity();return}
+ if(!price||price%100){price=0;priceInput.focus();priceInput.setCustomValidity('Introdu o sumă pozitivă în lei întregi.');priceInput.reportValidity();return}
+ tileButtons.forEach(b=>b.disabled=true)
  priceInput.readOnly=true;lockPrice.hidden=true;publish()
 }
-priceInput.oninput=()=>priceInput.setCustomValidity('')
+priceInput.oninput=()=>{priceInput.setCustomValidity('');lockPrice.disabled=!priceInput.value.trim()}
+priceInput.onkeydown=e=>{if(e.key==='Enter')lockPrice.click()}
 function retire(p){
  if(!started){p.balance+=p.paid;p.paid=0;p.tickets=[]}
  people.delete(p.token)
@@ -71,7 +96,7 @@ function publish(){
   start.disabled=true;start.textContent=all?'Toți sunt gata':'Așteptăm jucătorii'
  }
  byId('totals').textContent='Jucători: '+list.length+'  ·  Gata: '+ready+' / '+eligible.length
- byId('sales').textContent=price?'Bilete: '+list.reduce((n,p)=>n+p.tickets.length,0)+' · '+money(list.reduce((n,p)=>n+p.paid,0)):'Stabilește prețul pentru această partidă.'
+ byId('sales').textContent=price?money(price)+' / bilet · Bilete: '+list.reduce((n,p)=>n+p.tickets.length,0)+' · '+money(list.reduce((n,p)=>n+p.paid,0)):'Stabilește prețul pentru această partidă.'
  if(carry&&!started)byId('sales').textContent+=' · Report Bingo: '+money(carry)
  const status=!price?'Se așteaptă prețul biletului.':started?(notice||(opening?'Începe extragerea…':running?'În joc':'Pauză')):all?'Toți sunt gata. Pornire automată în 5 secunde.':'Jocul începe când toți cei înscriși sunt gata.'
  note.textContent=[...new Set([...results,status])].join(' · ')
@@ -150,7 +175,7 @@ function clearRound(){
  hideDial(launchPanel);cancelCue();claims=[];
  clearTimeout(roundEnd);stageWin='';champions=[];returnGame.disabled=false
  prize.classList.remove('celebrate');prize.querySelectorAll('canvas').forEach(c=>c.remove())
- price=0;priceInput.value='';priceInput.readOnly=false;priceInput.setCustomValidity('');lockPrice.hidden=false
+ resetPriceTiles();price=0;priceInput.value='';priceInput.readOnly=false;priceInput.setCustomValidity('');lockPrice.hidden=false
  clearTimeout(countdown);clearTimeout(announce);readyAt=0
  started=ended=false;results=[];notice='';round++
  if(opening)setOpening(false)
