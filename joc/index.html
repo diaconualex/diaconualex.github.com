@@ -507,13 +507,13 @@ const group=groups[p-1]
 group.tickets.forEach((rows,i)=>{
 const x=20+(i%2)*410,y=17+Math.floor(i/2)*190
 box(x,y,392,181,background)
-function fine(offset,t,color='.24 .25 .28'){
- stream+=color+' rg BT /S 9 Tf '+(x+offset)+' '+(595-y-174)+' Td ('+t+') Tj ET\n'
+function fine(offset,t,color='0 0 0',font='F'){
+ stream+=color+' rg BT /'+font+' 9 Tf '+(x+offset)+' '+(595-y-174)+' Td ('+t+') Tj ET\n'
 }
 fine(13,'BINGO','0 0 0')
-fine(42,'VLAHUTA','.42 .26 .005')
-fine(85,'59','0 0 0')
-fine(170,'Seria '+(group.first+i))
+fine(42.5,'VLAHUTA','.59 .35 0')
+fine(86,'59','0 0 0')
+fine(170,'Seria '+(group.first+i),'.24 .25 .28','S')
 fine(342,colors[index][2]+' RON')
 rows.forEach((row,r)=>row.forEach((n,c)=>{
 const a=x+8+c*42,b=y+8+r*52
