@@ -1,0 +1,37 @@
+#tutorial{width:min(94vw,540px);max-width:100%;max-height:94dvh;padding:0;border:1px solid #435780;border-radius:24px;color:#fff;background:linear-gradient(155deg,#1c2d50,#101931 70%);box-shadow:0 24px 90px #0007;overscroll-behavior:contain}
+#tutorial::backdrop{background:#030818db;backdrop-filter:blur(5px)}
+body:has(#tutorial[open]){overflow:hidden}
+#tutorial :is(button,input,select,a){font:inherit;color:inherit;min-height:44px;padding:10px 13px;background:#223456;border:1px solid #475b81;border-radius:12px;cursor:pointer;text-decoration:none}
+#tutorial :is(button,a){font-weight:650;text-align:center}
+#tutorial :is(button,a):hover{border-color:#ffcb54}
+#tutorial :focus-visible:not(h2){outline:3px solid #ffcb54;outline-offset:2px}
+#tutorial .tools,#tutorial .actions,#tutorial .options{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#tutorial .tools{padding:10px 14px 0}
+#tutorial .tools button{background:none;border:none;color:#ffda80;font-size:14px}
+#tutorial #dismiss{font:26px/1 Arial;color:#fff;width:44px}
+#lesson{padding:8px clamp(14px,4vw,28px) 25px}
+#lesson h2{font-size:clamp(23px,5vw,30px);margin:8px 0;line-height:1.15;outline:none}
+#lesson p{color:#d1dcf0;line-height:1.48;margin:10px 0 18px}
+#lesson small{color:#ffce66;font-weight:bold;letter-spacing:1px;font-size:12px}
+#lesson .chapter{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;margin-top:9px;padding:13px 10px}
+#lesson .chapter b{color:#ffce66;font-size:14px}
+#lesson .chapter span{font-size:13px;font-weight:400;color:#c4d2ec;display:block;margin-top:3px}
+#lesson .demo{background:#0b152d;border:1px solid #32476b;border-radius:16px;padding:14px;margin:12px 0}
+#lesson .demo label{display:block;color:#cad7ec;margin-bottom:12px}
+#lesson .demo input:not([type=checkbox]){width:100%;margin-top:5px}
+#lesson input{accent-color:#ffc84c}
+#lesson input[type=checkbox]{vertical-align:middle;width:20px;min-height:20px}
+#lesson .options>*{flex:1}
+#lesson .primary,#lesson [aria-pressed=true]{background:linear-gradient(#ffdf80,#ffb926);color:#101930;border-color:#ffc74e}
+#lesson .actions{margin-top:22px}
+#lesson .actions>*{flex:auto}
+#lesson .status{color:#ffda80;font-size:15px;margin-top:12px;line-height:1.45}
+#lesson .ball{width:60px;margin-bottom:14px}
+#lesson .ball b{font-size:23px}
+#lesson .grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+#lesson .grid>*{border-radius:5px;background:#152341}
+#lesson .grid button{min-width:0;padding:0;min-height:40px;font-size:clamp(13px,3.8vw,19px)}
+#lesson .grid [aria-pressed=true]{text-decoration:line-through 2px}
+#lesson progress{display:block;width:100%;height:7px;accent-color:#ffc54e;margin:8px 0 16px}
+#lesson .demo>button{width:100%}
+#lesson .demo .ball{box-shadow:0 5px 12px #0005}

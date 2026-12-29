@@ -19,7 +19,10 @@ nav>a:after{content:'›';margin-left:auto;color:#afbfda;font-size:28px}
 svg{width:30px;flex-shrink:0;stroke:#ffcb54;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
 strong{font-size:21px}small{display:block;color:#bbc9e3;margin-top:4px;font-size:14px}
 @media(max-width:440px){nav>a{padding:16px 12px;gap:10px}strong{font-size:18px}small{font-size:13px}}
-</style>
+body{padding-bottom:max(58px,env(safe-area-inset-bottom));position:relative}
+#help{position:absolute;bottom:max(7px,env(safe-area-inset-bottom));right:clamp(12px,3vw,44px);display:flex;align-items:center;gap:7px;min-height:44px;padding:8px;color:#ffcf65;font-weight:650;text-decoration:none;border-radius:10px}
+#help svg{width:21px}
+</style><link rel="stylesheet" href="./tutorial.css">
 <main>
 <div class="ball" aria-hidden="true"><b>90</b></div>
 <h1>BINGO<em>VLAHUTA</em>59</h1>
@@ -28,4 +31,9 @@ strong{font-size:21px}small{display:block;color:#bbc9e3;margin-top:4px;font-size
 <a href="./bilete/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1"/></svg><div><strong>Bilete cu sincronizare</strong><small>Intră în cameră cu codul de joc.</small></div></a>
 <a href="./bilete/?mod=offline"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 12h20M9 4v16M15 4v16"/></svg><div><strong>Bilete offline</strong><small>Marchează numerele fără cod de cameră.</small></div></a>
 <a href="./control/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="1.5" width="12" height="21" rx="3"/><path d="M10 6h4m-4 12h4m-2-8v4m-2-2h4"/></svg><div><strong>Telecomandă</strong><small>Controlează jocul manual de pe telefon.</small></div></a>
-</nav></main></html>
+</nav></main>
+<a id="help" href="#tutorial" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.3 2.7Q12 12 12 14M12 17v.2"/></svg>Tutorial</a>
+<dialog id="tutorial" aria-labelledby="topic">
+<div class="tools"><button id="contents">☰　Cuprins</button><button id="dismiss" aria-label="Închide tutorialul">×</button></div>
+<div id="lesson"></div>
+</dialog><script src="./tutorial.js"></script></html>
