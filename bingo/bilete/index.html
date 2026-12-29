@@ -47,7 +47,7 @@ header strong{color:#fff}header strong em{color:#ffcb54}.serial{font:bold clamp(
 header strong{font-size:clamp(17px,4.6vw,22px);letter-spacing:-.7px}
 </style>
 <main>
-<header><strong>BINGO<em>VLAHUTA</em>59</strong><div class="ball" aria-hidden="true"><b>90</b></div></header>
+<header><a href="../" aria-label="Meniu principal"><strong>BINGO<em>VLAHUTA</em>59</strong></a><div class="ball" aria-hidden="true"><b>90</b></div></header>
 <style>
 form{margin-top:24px;padding:20px;background:#131d36;border:1px solid #354263;border-radius:20px}
 label{display:block;color:#bbc9e5;font-size:14px;margin:18px 0}
@@ -67,20 +67,200 @@ article .called{border:2px solid #ffcb54}
 #ready,#buy{margin-bottom:14px}
 #leave{margin-top:12px}
 </style>
-<p id="info" role="status" style="color:#ffcb54"></p><form id="join">
+<style>
+#modes{display:flex;gap:5px;border:1px solid #354263;padding:4px;background:#0b1227;border-radius:15px;margin-top:18px}
+#modes button{flex:1;padding:8px 4px;font-size:clamp(12px,3.4vw,15px)}
+#modes button:not([aria-pressed=true]){background:none;border-color:transparent;color:#becce7}
+body:has(#session:not([hidden])) #modes{display:none}
+header a{text-decoration:none}
+#confirmAction select{width:auto;display:inline}
+</style>
+<div id="modes" role="group" aria-label="Mod de joc"><button id="syncMode">Cu sincronizare</button><button id="localMode">Fără sincronizare</button></div>
+<template id="localTemplate"><nav aria-label="Număr de bilete"><h1>Biletele mele</h1><div><button>1</button><button>2</button><button>3</button></div></nav>
+<p>Apasă pe un număr ca să-l tai. Apasă din nou pentru a anula.</p>
+<div id="cards"></div>
+<footer><button id="clearMarks">Șterge marcajele</button><button id="renew">↻ Bilete noi</button></footer>
+<p id="note">Alege prețul din „Bilete noi”. Biletele se păstrează în acest browser.</p>
+
+<dialog id="confirmAction"><h2></h2><p></p><label id="chooseValue">Preț bilet <select style="padding:10px;border-radius:8px;font-size:16px" id="offlineValue"></select></label><footer><button id="cancel">Anulează</button><button class="primary" id="accept">Confirmă</button></footer></dialog>
+</template>
+<template id="onlineTemplate"><p id="info" role="status" style="color:#ffcb54"></p><form id="join">
 <h1>Intră în joc</h1>
 <label>Nume de utilizator<input id="nickname" maxlength="24" autocomplete="nickname" required placeholder="Numele tău"></label>
 <label>Codul camerei<input id="roomCode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 cifre"></label>
 <label style="display:flex;align-items:center;gap:12px"><input type="checkbox" id="assist" style="width:22px;height:22px;margin:0;accent-color:#ffcb54">Completare asistată</label><button class="primary">Intră în cameră</button>
 <p>Numele ales va fi vizibil în joc. Folosește un pseudonim.</p>
-<a href="../">Bilete fără sincronizare</a></form>
+</form>
 
 <div id="session" hidden><div class="top"><div><h2 id="who"></h2><b id="balance"></b></div><div><small>SE JOACĂ</small><h2 id="target"></h2></div></div><div id="shop"><label>Număr de bilete<select id="quantity"><option value="1">1 bilet</option><option value="2">2 bilete</option><option value="3">3 bilete</option></select></label>
 <button class="primary" id="buy"></button></div><div id="live" role="status"></div>
 <button class="primary" id="ready">SUNT GATA</button>
 <div id="cards"></div>
-<button id="leave">Ieși din cameră</button></div></main>
+<button id="leave">Ieși din cameră</button></div></template>
+<div id="view"></div></main>
 <script src="../celebration.js"></script><script src="../peer.js"></script><script>
+function switchMode(){
+ if(document.querySelector('#session:not([hidden])')||document.querySelector('#join button:disabled'))return
+ const local=location.hash==='#offline'
+ document.getElementById('syncMode').setAttribute('aria-pressed',String(!local))
+ document.getElementById('localMode').setAttribute('aria-pressed',String(local))
+ document.getElementById('view').replaceChildren(document.getElementById(local?'localTemplate':'onlineTemplate').content.cloneNode(true))
+ if(local)initLocal()
+ else initOnline()
+}
+document.getElementById('syncMode').onclick=()=>{location.hash=''}
+document.getElementById('localMode').onclick=()=>{location.hash='offline'}
+window.addEventListener('hashchange',switchMode)
+switchMode()
+function initLocal(){
+
+'use strict'
+const range=n=>Array.from({length:n},(_,i)=>i+1)
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function series(){
+let pools=range(9).map(c=>shuffle(range(90).filter(n=>Math.min(8,Math.floor(n/10))===c-1)))
+let sizes=range(6).map(()=>Array(9).fill(1))
+for(let c of shuffle(range(9)).map(i=>i-1)){
+for(let k=6;k<pools[c].length;k++){
+let a=shuffle(sizes.filter(s=>s[c]<3)).sort((a,b)=>a.reduce((x,y)=>x+y)-b.reduce((x,y)=>x+y))[0]
+a[c]++
+}}
+return sizes.map(s=>{
+let rows=range(3).map(()=>Array(9).fill(0))
+for(let c of shuffle(range(9)).map(x=>x-1)){
+let idx=shuffle([0,1,2]).sort((a,b)=>rows[a].filter(Boolean).length-rows[b].filter(Boolean).length).slice(0,s[c]).sort()
+let nums=pools[c].splice(0,s[c]).sort((a,b)=>a-b)
+idx.forEach((r,i)=>rows[r][c]=nums[i])
+}
+return rows})
+}
+const key='vlahuta-tickets-v1', one=q=>document.querySelector(q)
+const denominations=[['Galben','#ffe17a',1],['Roșu','#ff9393',2],['Verde','#93e3b1',3],['Albastru','#98ceff',5],['Portocaliu','#ffb46e',10]]
+// Serialize PDF, room and local ticket reservations across tabs in the same browser.
+function issueTickets(size,batches=1,existing=null){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('vlahuta59-tickets',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('issued').createIndex('numbers','signature',{unique:true})
+  const fail=()=>reject(Error('Registrul biletelor nu este disponibil. Verifică stocarea locală.'))
+  request.onerror=request.onblocked=fail
+  request.onsuccess=()=>{
+   const db=request.result,tx=db.transaction('issued','readwrite'),table=tx.objectStore('issued')
+   const result=[]
+   tx.oncomplete=()=>{db.close();resolve(result)}
+   tx.onabort=()=>{db.close();fail()}
+   const ids=table.getAllKeys(),sets=table.index('numbers').getAllKeys()
+   sets.onsuccess=()=>{
+    try{
+     const used=new Set(ids.result),seen=new Set(sets.result)
+     const low=location.protocol==='file:'?70000:10000,high=low===70000?99999:69999
+     for(let group=0;group<batches;group++){
+      const span=high-low-size+2,offset=Math.floor(Math.random()*span)
+      let first
+      search:for(let step=0;step<span;step++){
+       const start=low+(offset+step)%span
+       for(let j=0;j<size;j++)if(used.has(start+j))continue search
+       first=start;break
+      }
+      if(!first)throw Error('Nu mai există suficiente serii consecutive disponibile.')
+      let tickets,keys
+      for(let attempt=0;attempt<100;attempt++){
+       tickets=existing||series().slice(0,size)
+       keys=tickets.map(t=>t.flat().filter(Boolean).sort((a,b)=>a-b).join('-'))
+       if(new Set(keys).size===size&&keys.every(k=>!seen.has(k)))break
+       if(existing||attempt===99)throw Error('Combinație deja emisă.')
+      }
+      keys.forEach((signature,i)=>{
+       table.add({signature},first+i);used.add(first+i);seen.add(signature)
+      })
+      result.push({first,tickets})
+     }
+    }catch(err){reject(err);tx.abort()}
+   }
+  }
+ })
+}
+async function fresh(count,existing=null){
+ const [group]=await issueTickets(3,1,existing)
+ return {...group,count,marks:[]}
+}
+let game
+try{game=JSON.parse(localStorage.getItem(key))}catch{}
+
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(game))}
+ catch{one('#note').textContent='Salvarea nu este disponibilă. Păstrează pagina deschisă.'}
+}
+const choices=[...document.querySelectorAll('nav button')]
+choices.forEach((b,i)=>{
+ b.setAttribute('aria-label',i? (i+1)+' bilete':'1 bilet')
+ b.onclick=()=>{game.count=i+1;render()}
+})
+function update(i){
+ const section=one('#ticket'+i),rows=game.tickets[i]
+ const n=rows.flat().filter(x=>game.marks.includes(x)).length
+ const lines=rows.filter(row=>row.every(x=>!x||game.marks.includes(x))).length
+ section.querySelector('output').textContent=lines===3?'Bingo!':''
+ section.querySelector('span').textContent=n+' / 15'
+}
+function render(){
+ choices.forEach((b,i)=>b.setAttribute('aria-pressed',i+1===game.count))
+ const cards=one('#cards')
+ cards.replaceChildren()
+ game.tickets.slice(0,game.count).forEach((ticket,i)=>{
+  const panel=document.createElement('section')
+  panel.id='ticket'+i
+  panel.innerHTML='<div><small class="serial">#'+(game.first+i)+'</small></div><article></article><div><output></output><span></span></div>'
+  const [,tone,value]=denominations[game.valueIndex||0]
+  panel.style.setProperty('--ticketColor',tone)
+  const tag=document.createElement('b');tag.className='value';tag.textContent=value+' RON'
+  panel.querySelector('div:last-child').prepend(panel.querySelector('.serial'));panel.firstElementChild.remove();panel.querySelector('div').append(tag)
+  cards.append(panel)
+  for(const n of ticket.flat()){
+   const cell=document.createElement(n?'button':'i')
+   panel.querySelector('article').append(cell)
+   if(!n)continue
+   cell.textContent=n
+   cell.setAttribute('aria-pressed',game.marks.includes(n))
+   cell.onclick=()=>{
+    if(game.marks.includes(n))game.marks=game.marks.filter(x=>x!==n)
+    else game.marks.push(n)
+    cell.setAttribute('aria-pressed',game.marks.includes(n))
+    update(i);save()
+   }
+  }
+  update(i)
+ })
+ save()
+}
+const modal=one('dialog')
+const offlineValue=one('#offlineValue')
+offlineValue.innerHTML=denominations.map(([name,color,price],i)=>'<option value="'+i+'">'+name+' · '+price+' RON</option>').join('')
+function confirmChange(renew){
+ one('#chooseValue').hidden=!renew
+ offlineValue.value=game.valueIndex||0
+ modal.querySelector('h2').textContent=renew?'Generezi bilete noi?':'Ștergi marcajele?'
+ modal.querySelector('p').textContent=renew?'Toate biletele și marcajele actuale vor fi înlocuite.':'Se șterg marcajele de pe toate biletele, inclusiv cele ascunse. Numerele rămân aceleași.'
+ one('#accept').onclick=async()=>{
+  if(renew){try{game=await fresh(game.count);game.valueIndex=+offlineValue.value}catch(e){alert(e.message);return}}
+  else game.marks=[]
+  modal.close();render()
+ }
+ modal.showModal()
+}
+one('#cancel').onclick=()=>modal.close()
+one('#renew').onclick=()=>confirmChange(true)
+one('#clearMarks').onclick=()=>confirmChange(false)
+async function init(){
+ try{
+  if(!game)game=await fresh(1)
+  else if(!game.first)game.first=(await issueTickets(3,1,game.tickets))[0].first
+  render()
+ }catch(e){one('#note').textContent=e.message}
+}
+init()
+
+}
+function initOnline(){
 const one=q=>document.querySelector(q)
 let game,peer,conn,last,timeout,attempt=0
 const form=one('#join'),info=one('#info'),session=one('#session'),ready=one('#ready')
@@ -223,5 +403,6 @@ ready.onclick=()=>conn.send({ready:!last.ready,round:last.round})
 one('#leave').onclick=()=>{
  if(!last.started){attempt++;conn.send({leave:true});setTimeout(()=>stop('Ai părăsit camera.'),200)}
  else if(confirm('Părăsești jocul? Biletele rămân înscrise până la finalul partidei.'))stop('Ai părăsit camera.')
+}
 }
 </script></html>
