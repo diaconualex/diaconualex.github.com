@@ -6,7 +6,7 @@
 <p id="status" role="status">Telecomandă pentru jocul manual</p>
 <form id="connectForm"><h1>Conectează laptopul</h1><p>În pagina de joc, lasă „Joc sincronizat” pe OFF și apasă „Telecomandă”. Scanează codul QR sau introdu cele 12 cifre.</p><label>Cod privat<input id="pairInput" inputmode="numeric" autocomplete="off" required placeholder="000000 000000" maxlength="13"></label><button class="gold">Conectează</button></form>
 <main hidden>
-<section><div class="row"><div><small id="count"></small><h2 id="state"></h2></div><div id="number">–</div></div><button id="primary" class="gold"></button><div id="actions" class="row"><button id="line">Linie</button><button id="bingo">Bingo!</button></div></section>
+<section id="checkBox" hidden><form id="verify" style="border:0;padding:0;margin:0"><label>Serie carton<input id="serial" placeholder="XXXXX" inputmode="numeric" autocomplete="off" required maxlength="5" pattern="[0-9]{5}"></label><button class="gold">Verifică</button></form><p id="validated" style="white-space:pre-line"></p><output id="response"></output></section><section><div class="row"><div><small id="count"></small><h2 id="state"></h2></div><div id="number">–</div></div><button id="primary" class="gold"></button><div id="actions" class="row"><button id="line">Linie</button><button id="bingo">Bingo!</button></div></section>
 <section class="row"><label>Premiu Linie · lei<input id="a" placeholder="0" inputmode="decimal"></label><label>Premiu Bingo · lei<input id="b" placeholder="0" inputmode="decimal"></label></section>
 <section id="settings"><label>Interval <output id="seconds"></output><input id="speed" type="range" min="2" max="30"></label><label>Volum <output id="percent"></output><input id="volume" type="range"></label></section>
 <div id="bottom" class="row"><button id="reset">↻ Joc nou</button><button id="disconnect">Deconectare</button></div>
@@ -20,8 +20,13 @@ function closeLink(message){
  main.hidden=true;form.hidden=false;form.querySelector('button').disabled=false
  el('status').textContent=message
 }
-function send(action,value,index){if(channel?.open)channel.send({action,value,index})}
+function send(action,value,index){if(channel?.open)channel.send({action,value,index,epoch:state?.manual?.epoch})}
 function paint(d){
+ const show=!!d.manual?.type
+ el('checkBox').hidden=!show
+ el('validated').textContent=d.manual?.verified||''
+ el('response').textContent=d.manual?.feedback||''
+ if(show&&state?.manual?.epoch!==d.manual.epoch){el('serial').value='';window.scrollTo(0,0)}
  state=d
  main.hidden=false;form.hidden=true
  el('status').textContent='● Conectat la laptop'
@@ -56,6 +61,7 @@ function connect(){
   c.on('close',lost);c.on('error',lost)
  })
 }
+el('verify').onsubmit=e=>{e.preventDefault();send('verify',el('serial').value);el('serial').value='';el('serial').focus()}
 primary.onclick=()=>send(state.claim?'back':state.running?'pause':'play')
 el('line').onclick=()=>send('Linie')
 el('bingo').onclick=()=>send('Bingo')

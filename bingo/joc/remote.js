@@ -4,7 +4,7 @@ const btn=el('pairButton'),box=el('pairBox'),info=el('pairInfo')
 let peer,channel,interval,previous='',secret
 function stop(){
  const old=peer
- peer=channel=null;secret=null
+ peer=channel=null;secret=null;pairedManual(false)
  clearInterval(interval);old?.destroy()
  btn.textContent='Telecomandă'
  el('pairQR').replaceChildren();el('pairCode').textContent=''
@@ -14,7 +14,7 @@ window.stopManualRemote=stop
 el('unpair').onclick=stop
 function status(){
  if(hostMode||!channel?.open)return
- const state={running,opening,number:drawn[0]||0,count:drawn.length,left:bag.length,claim:prize.open?titleWin.textContent:'',back:returnGame.textContent,locked:linePay.readOnly,amounts:payouts.map(f=>f.value),speed:speed.value,volume:vol.value}
+ const state={manual:manualState(),running,opening,number:drawn[0]||0,count:drawn.length,left:bag.length,claim:prize.open?titleWin.textContent:'',back:returnGame.textContent,locked:linePay.readOnly,amounts:payouts.map(f=>f.value),speed:speed.value,volume:vol.value}
  const key=JSON.stringify(state)
  if(key!==previous){channel.send(state);previous=key}
 }
@@ -30,7 +30,9 @@ function act(d){
  }else if(d.action==='reset'){
   prize.close();resetGame(true)
  }else if(!opening){
-  if(prize.open){if(d.action==='back')returnGame.click()}
+  if(prize.open){if(d.epoch!==manualRound)return
+   if(d.action==='verify')checkSerial(d.value)
+   if(d.action==='back')returnGame.click()}
   else if(d.action==='play'&&!running&&bag.length)toggle()
   else if(d.action==='pause'&&running)toggle()
   else if(['Linie','Bingo'].includes(d.action)&&drawn.length)claim(d.action)
@@ -63,13 +65,13 @@ btn.onclick=()=>{
    if(peer!==hub||hostMode)return c.close()
    if(!paired){
     if(d?.pin!==secret||channel?.open){c.send({error:'Cod incorect sau alt telefon conectat.'});return}
-    clearTimeout(limit);paired=true;channel=c;previous=''
+    clearTimeout(limit);paired=true;channel=c;pairedManual(true);previous=''
     info.textContent='Telefon conectat';btn.textContent='● Telecomandă'
     box.close();status();return
    }
    if(c===channel)act(d)
   })
-  c.on('close',()=>{clearTimeout(limit);if(channel===c){channel=null;btn.textContent='Telecomandă';info.textContent='Aștept telefonul'}})
+  c.on('close',()=>{clearTimeout(limit);if(channel===c){channel=null;pairedManual(false);btn.textContent='Telecomandă';info.textContent='Aștept telefonul'}})
   c.on('error',()=>c.close())
  })
  hub.on('error',()=>{if(peer===hub)info.textContent='Conexiune indisponibilă. Dezactivează și reîncearcă.'})

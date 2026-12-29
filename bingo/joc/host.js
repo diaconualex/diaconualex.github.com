@@ -172,6 +172,7 @@ function connectPhone(c){
  c.on('error',()=>c.close())
 }
 function clearRound(){
+ resetManual()
  hideDial(launchPanel);cancelCue();claims=[];
  clearTimeout(roundEnd);stageWin='';champions=[];returnGame.disabled=false
  prize.classList.remove('celebrate');prize.querySelectorAll('canvas').forEach(c=>c.remove())
