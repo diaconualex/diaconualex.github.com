@@ -144,7 +144,7 @@ function issueTickets(size,batches=1,existing=null){
    sets.onsuccess=()=>{
     try{
      const used=new Set(ids.result),seen=new Set(sets.result)
-     const low=location.protocol==='file:'?70000:10000,high=low===70000?99999:69999
+     const low=location.protocol==='file:'?70000:60438,high=low===70000?99999:69999
      for(let group=0;group<batches;group++){
       const span=high-low-size+2,offset=Math.floor(Math.random()*span)
       let first
