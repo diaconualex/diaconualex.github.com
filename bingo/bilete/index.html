@@ -75,7 +75,7 @@ header a{text-decoration:none}
 <p>Apasă pe un număr ca să-l tai. Apasă din nou pentru a anula.</p>
 <div id="cards"></div>
 <footer><button id="clearMarks">Șterge marcajele</button><button id="renew">↻ Bilete noi</button></footer>
-<button id="saveTickets" style="width:100%;margin-top:12px">Exportă biletele pentru gazdă</button><p id="note">Alege prețul din „Bilete noi”. Biletele se păstrează în acest browser.</p>
+<button id="recover" style="width:100%;margin-top:12px">Recuperează seria</button><button id="saveTickets" style="width:100%;margin-top:12px">Exportă biletele pentru gazdă</button><p id="note">Alege prețul din „Bilete noi”. Biletele se păstrează în acest browser.</p>
 
 <dialog id="confirmAction"><h2></h2><p></p><label id="chooseValue">Preț bilet <select style="padding:10px;border-radius:8px;font-size:16px" id="offlineValue"></select></label><footer><button id="cancel">Anulează</button><button class="primary" id="accept">Confirmă</button></footer></dialog>
 </template>
@@ -171,9 +171,42 @@ function issueTickets(size,batches=1,existing=null){
   }
  })
 }
-async function fresh(count,existing=null){
- const [group]=await issueTickets(3,1,existing)
- return {...group,count,marks:[]}
+async function registry(data){
+ const r=await fetch('https://bingo-vlahuta59.diaconualex.workers.dev/mobile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const answer=await r.json()
+ if(!r.ok)throw Error(answer.error||'Registrul este indisponibil.')
+ return answer
+}
+async function fresh(count){
+ const group=await registry({op:'new'})
+ return {...group,count,marks:[],central:true}
+}
+function oldGrid(id){
+ if(game?.first&&game.tickets[id-game.first])return Promise.resolve(game.tickets[id-game.first].map(r=>r.filter(Boolean)))
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('vlahuta59-tickets',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('issued').createIndex('numbers','signature',{unique:true})
+  req.onerror=()=>reject(Error('Memoria locală este indisponibilă.'))
+  req.onsuccess=()=>{
+   const db=req.result,q=db.transaction('issued').objectStore('issued').get(id)
+   q.onsuccess=()=>resolve(q.result?.grid)
+   q.onerror=()=>reject(Error('Nu am putut citi cartonul.'))
+   db.close()
+  }
+ })
+}
+async function recover(id){
+ const grid=await oldGrid(id)
+ if(!grid)throw Error('Seria nu este salvată în acest browser. Folosește telefonul și browserul inițial.')
+ const answer=await registry({op:'recover',id,grid})
+ return answer.saved?'Cartonul este deja înregistrat.':'Grila a fost trimisă. Verifică seria la gazdă în următoarea oră.'
+}
+one('#recover').onclick=async()=>{
+ const raw=prompt('Seria veche de pe acest telefon',game?.first<70000?String(game.first):'')
+ if(!raw)return
+ const id=Number(raw)
+ if(!Number.isInteger(id)||id<60438||id>69999)return alert('Recuperarea este pentru seriile vechi 60438–69999. Biletele noi se înregistrează automat.')
+ try{alert(await recover(id))}catch(e){alert(e.message)}
 }
 let game
 try{game=JSON.parse(localStorage.getItem(key))}catch{}
@@ -185,7 +218,7 @@ function save(){
 const choices=[...document.querySelectorAll('nav button')]
 choices.forEach((b,i)=>{
  b.setAttribute('aria-label',i? (i+1)+' bilete':'1 bilet')
- b.onclick=()=>{game.count=i+1;render()}
+ b.onclick=()=>{if(!game)return;game.count=i+1;render()}
 })
 function update(i){
  const section=one('#ticket'+i),rows=game.tickets[i]
@@ -228,6 +261,7 @@ const modal=one('dialog')
 const offlineValue=one('#offlineValue')
 offlineValue.innerHTML=denominations.map(([name,color,price],i)=>'<option value="'+i+'">'+name+' · '+price+' RON</option>').join('')
 function confirmChange(renew){
+ if(!game)return
  one('#chooseValue').hidden=!renew
  offlineValue.value=game.valueIndex||0
  modal.querySelector('h2').textContent=renew?'Generezi bilete noi?':'Ștergi marcajele?'
@@ -270,7 +304,14 @@ async function init(){
    }
   }
   render()
- }catch(e){one('#note').textContent=e.message}
+  if(!game.central&&game.first>=60438&&game.first+game.tickets.length-1<=69999){
+   const current=game
+   try{
+    await Promise.all(current.tickets.map((_,i)=>recover(current.first+i)))
+    if(game===current)one('#note').textContent='Grile trimise. Gazda le poate verifica după serie în următoarea oră.'
+   }catch(e){if(game===current)one('#note').textContent=e.message+' Folosește „Recuperează seria”.'}
+  }
+ }catch(e){one('#note').textContent='Nu am putut încărca biletele. Verifică internetul și reîncarcă pagina. '+e.message}
 }
 init()
 
