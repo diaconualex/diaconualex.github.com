@@ -219,7 +219,7 @@ switcher.onclick=()=>{
   if(peer!==hub||!hostMode)return
   networkText.textContent=''
   byId('code').textContent=room
-  const url=location.origin+'/bilete/?camera='+room
+  const url=new URL('../bilete/?camera='+room,location.href).href
   const qr=qrcode(0,'M');qr.addData(url);qr.make()
   byId('invite').href=url;byId('invite').innerHTML=qr.createImgTag(5,18,'Intră în cameră')
   byId('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);networkText.textContent='Link copiat'}catch{prompt('Linkul camerei',url)}}

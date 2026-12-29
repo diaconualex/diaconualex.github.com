@@ -51,7 +51,7 @@ btn.onclick=()=>{
  const hub=peer=new Peer('v59-control-'+id)
  hub.on('open',()=>{
   if(peer!==hub)return
-  const qr=qrcode(0,'M');qr.addData(location.origin+'/control/#'+id+secret);qr.make()
+  const qr=qrcode(0,'M');qr.addData(new URL('../control/#'+id+secret,location.href).href);qr.make()
   el('pairQR').innerHTML=qr.createImgTag(5,18,'Asociază telefonul')
   el('pairCode').textContent=id+' '+secret
   info.textContent=channel?.open?'Telefon conectat':'Aștept telefonul'
