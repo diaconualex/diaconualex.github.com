@@ -13,17 +13,18 @@ em{color:#ffcb54}
 .ball{margin:auto;width:94px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 22%,#fff9cb,#ffdc63 26%,#ffb416 49%,#b55a03 71%,#ffcc42 81%);box-shadow:inset 2px 3px 6px #fff3ac,0 12px 25px #050a1dbb}
 .ball b{background:#fffaed;color:#111a33;width:64%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 0 3px #c47512;font:800 36px Arial}
 nav{display:grid;gap:14px}
-a{display:flex;align-items:center;gap:16px;border:1px solid #39496a;background:#16213d;padding:20px;border-radius:19px;color:white;text-decoration:none}
+nav>a,.ticketMenu{display:flex;align-items:center;gap:16px;border:1px solid #39496a;background:#16213d;padding:20px;border-radius:19px;color:white;text-decoration:none}
 a:hover,a:focus-visible{background:#223253;border-color:#ffc34f}
-a:after{content:'›';margin-left:auto;color:#afbfda;font-size:28px}
+nav>a:after{content:'›';margin-left:auto;color:#afbfda;font-size:28px}
 svg{width:30px;flex-shrink:0;stroke:#ffcb54;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
 strong{font-size:21px}small{display:block;color:#bbc9e3;margin-top:4px;font-size:14px}
+.ticketMenu>div{flex:1}.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.links a{flex:auto;text-align:center;padding:12px 6px;border-radius:10px;border:1px solid #495a7b;background:#223253;font-size:14px;color:white;text-decoration:none}.links a:hover,.links a:focus-visible{border-color:#ffcb54}
 </style>
 <main>
 <div class="ball" aria-hidden="true"><b>90</b></div>
 <h1>BINGO<em>VLAHUTA</em>59</h1>
 <nav aria-label="Meniu principal">
 <a href="./joc/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10M10 7l5 3-5 3z"/></svg><div><strong>Joc</strong><small>Pornește și condu partida.</small></div></a>
-<a href="./bilete/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 12h20M9 4v16M15 4v16"/></svg><div><strong>Bilete</strong><small>Cu sau fără sincronizare</small></div></a>
+<div class="ticketMenu"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 12h20M9 4v16M15 4v16"/></svg><div><strong>Bilete</strong><div class="links"><a href="./bilete/">Cu sincronizare</a><a href="./bilete/?mod=offline" aria-label="Bilete fără sincronizare">Fără sincronizare</a></div></div></div>
 <a href="./control/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="1.5" width="12" height="21" rx="3"/><path d="M10 6h4m-4 12h4m-2-8v4m-2-2h4"/></svg><div><strong>Telecomandă</strong><small>Controlează jocul manual de pe telefon.</small></div></a>
 </nav></main></html>

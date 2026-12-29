@@ -69,13 +69,13 @@ article .called{border:2px solid #ffcb54}
 </style>
 <style>
 #modes{display:flex;gap:5px;border:1px solid #354263;padding:4px;background:#0b1227;border-radius:15px;margin-top:18px}
-#modes button{flex:1;padding:8px 4px;font-size:clamp(12px,3.4vw,15px)}
+#modes a{display:grid;place-items:center;text-decoration:none;border-radius:11px;font-weight:600}#modes a[aria-current=page]{background:linear-gradient(#ffe286,#ffb31e);color:#101a31}#modes button,#modes a{flex:1;padding:8px 4px;font-size:clamp(12px,3.4vw,15px)}
 #modes button:not([aria-pressed=true]){background:none;border-color:transparent;color:#becce7}
 body:has(#session:not([hidden])) #modes{display:none}
 header a{text-decoration:none}
 #confirmAction select{width:auto;display:inline}
 </style>
-<div id="modes" role="group" aria-label="Mod de joc"><button id="syncMode">Cu sincronizare</button><button id="localMode">Fără sincronizare</button></div>
+<div id="modes" role="group" aria-label="Mod de joc"><button id="syncMode">Cu sincronizare</button><a id="localMode" href="?mod=offline" aria-label="Bilete fără sincronizare">Fără sincronizare</a></div>
 <template id="localTemplate"><nav aria-label="Număr de bilete"><h1>Biletele mele</h1><div><button>1</button><button>2</button><button>3</button></div></nav>
 <p>Apasă pe un număr ca să-l tai. Apasă din nou pentru a anula.</p>
 <div id="cards"></div>
@@ -101,15 +101,15 @@ header a{text-decoration:none}
 <script src="../celebration.js"></script><script src="../peer.js"></script><script>
 function switchMode(){
  if(document.querySelector('#session:not([hidden])')||document.querySelector('#join button:disabled'))return
- const local=location.hash==='#offline'
+ const local=location.hash==='#offline'||new URLSearchParams(location.search).get('mod')==='offline'
  document.getElementById('syncMode').setAttribute('aria-pressed',String(!local))
- document.getElementById('localMode').setAttribute('aria-pressed',String(local))
+ document.getElementById('localMode').setAttribute('aria-current',local?'page':'false')
  document.getElementById('view').replaceChildren(document.getElementById(local?'localTemplate':'onlineTemplate').content.cloneNode(true))
  if(local)initLocal()
  else initOnline()
 }
-document.getElementById('syncMode').onclick=()=>{location.hash=''}
-document.getElementById('localMode').onclick=()=>{location.hash='offline'}
+document.getElementById('syncMode').onclick=()=>{if(document.getElementById('syncMode').getAttribute('aria-pressed')==='false')location.assign('./')}
+
 window.addEventListener('hashchange',switchMode)
 switchMode()
 function initLocal(){
