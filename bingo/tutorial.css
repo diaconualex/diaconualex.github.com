@@ -35,3 +35,38 @@ body:has(#tutorial[open]){overflow:hidden}
 #lesson progress{display:block;width:100%;height:7px;accent-color:#ffc54e;margin:8px 0 16px}
 #lesson .demo>button{width:100%}
 #lesson .demo .ball{box-shadow:0 5px 12px #0005}
+#tutorial.visual{width:min(96vw,1180px)}
+#tutorial.visual:has(.phone){width:min(96vw,795px)}
+.walk{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr);align-items:center;gap:clamp(16px,3vw,32px)}
+.walk.phone{grid-template-columns:minmax(0,1fr) minmax(270px,1.12fr)}
+.picture{display:grid;justify-items:center;min-width:0}
+.capture{width:min(100%,calc(72dvh * var(--ratio)));aspect-ratio:var(--ratio);position:relative;overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px #526381;background:#090e20}
+.capture img{display:block;width:100%;height:auto}
+#tutorial .capture .spot{position:absolute;min-height:0;min-width:0;padding:0;border:0;border-radius:6px;outline:3px solid #ffcc43;outline-offset:2px;box-shadow:0 0 0 2000px #02061c72;background:transparent}
+#tutorial .spot:focus-visible{outline:3px solid white}
+.spot i{position:absolute;width:26px;height:36px;bottom:calc(100% + 9px);left:calc(50% - 13px);background:#ffd450;clip-path:polygon(32% 0,68% 0,68% 54%,100% 54%,50% 100%,0 54%,32% 54%)}
+.spot:not(.above) i{bottom:auto;top:calc(100% + 9px);transform:rotate(180deg)}
+#lesson .links{display:flex;justify-content:space-between;margin-top:8px}
+#lesson .links button{font-size:14px;background:none;border:none;color:#ffd36b;padding:4px}
+#tutorial .enlarge{width:fit-content;max-width:97vw;max-height:97dvh;border:1px solid #455678;border-radius:18px;background:#0d1832;color:white;padding:8px;text-align:right}
+.enlarge::backdrop{background:#050a1bea}
+.pan{max-width:92vw;max-height:81dvh;overflow:auto;margin-top:7px}
+@media(max-width:710px) and (orientation:portrait){
+ #tutorial.visual{width:96vw}
+ .walk,.walk.phone{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+ .capture{width:min(100%,calc(43dvh * var(--ratio)))}
+ #tutorial.visual #lesson{padding:5px 14px 12px}
+ #lesson .walk h2{font-size:21px}
+ #lesson .walk p{font-size:15px;margin-bottom:8px}
+ #lesson .walk .actions{margin-top:10px}
+ #lesson .walk progress{margin-bottom:9px}
+ .spot i{height:25px;width:18px;left:calc(50% - 9px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #tutorial.visual #lesson{padding:0 14px 10px}
+ .walk,.walk.phone{grid-template-columns:minmax(0,1fr) minmax(245px,1fr);gap:14px}
+ #lesson .walk p{font-size:14px;margin:6px 0}
+ #lesson .walk h2{font-size:19px}
+ #lesson .walk .actions,#lesson .walk progress{margin:5px 0}
+ .capture{width:min(100%,calc(65dvh * var(--ratio)))}
+}
